@@ -5,6 +5,7 @@ All notable changes to `laravel-distance` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Added `ValidCoordinate` Laravel validation rule and `distance:check` Artisan diagnostic command
 - Added `HasCoordinates` Eloquent trait with `toCoordinate()`, `distanceTo()`, `scopeWithinDistance()`, and `scopeOrderByDistance()`
 - Added batch spatial helpers `Distance::sortByDistance()`, `Distance::nearest()`, and `Distance::withinRadius()`
 - Added `FallbackRouter` and `use_routing_fallback` / `fallback_routing_providers` config options to automatically fall back across routing providers

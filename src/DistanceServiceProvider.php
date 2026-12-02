@@ -2,6 +2,7 @@
 
 namespace Abdullmng\Distance;
 
+use Abdullmng\Distance\Console\DistanceCheckCommand;
 use Abdullmng\Distance\Contracts\GeocoderInterface;
 use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\Providers\FallbackRouter;
@@ -86,6 +87,10 @@ class DistanceServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__ . '/../config/distance.php' => config_path('distance.php'),
             ], 'distance-config');
+
+            $this->commands([
+                DistanceCheckCommand::class,
+            ]);
         }
     }
 
