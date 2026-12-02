@@ -20,7 +20,7 @@ class OpenCageGeocoder extends AbstractGeocoder
         }
 
         $this->client = new Client([
-            'base_uri' => $config['url'],
+            'base_uri' => $config['url'] ?? 'https://api.opencagedata.com/geocode/v1/json',
             'timeout' => $config['timeout'] ?? 10,
         ]);
     }
@@ -82,45 +82,6 @@ class OpenCageGeocoder extends AbstractGeocoder
     /**
      * {@inheritdoc}
      */
-    public function geocodeStructured(StructuredAddress $address): ?Coordinate
-    {
-        // OpenCage doesn't have native structured geocoding, so we build a formatted query
-        $queryParts = array_filter([
-            $address->houseNumber ? "No. {$address->houseNumber}" : null,
-            $address->street,
-            $address->neighbourhood,
-            $address->suburb,
-            $address->city,
-            $address->state,
-            $address->postalCode,
-            $address->country,
-        ]);
-
-        $query = implode(', ', $queryParts);
-
-        $coordinate = $this->geocode($query);
-
-        if ($coordinate && $coordinate->accuracy !== null) {
-            // Boost accuracy for structured addresses
-            $structuredBonus = $address->getQualityScore() * 0.15;
-            $newAccuracy = min(1.0, $coordinate->accuracy + $structuredBonus);
-
-            return new Coordinate(
-                latitude: $coordinate->latitude,
-                longitude: $coordinate->longitude,
-                formattedAddress: $coordinate->formattedAddress,
-                accuracy: $newAccuracy,
-                source: $coordinate->source,
-                metadata: array_merge($coordinate->metadata ?? [], ['structured' => true])
-            );
-        }
-
-        return $coordinate;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function reverse(float $latitude, float $longitude): ?string
     {
         $cacheKey = $this->getCacheKey('reverse', "{$latitude},{$longitude}");
@@ -166,21 +127,18 @@ class OpenCageGeocoder extends AbstractGeocoder
      */
     private function calculateAccuracy(array $result, string $originalAddress): float
     {
-        $score = 0.5; // Base score
-
         // OpenCage provides confidence score (1-10)
-        if (isset($result['confidence'])) {
-            $score += ($result['confidence'] / 10) * 0.4;
-        }
+        $confidence = isset($result['confidence']) ? ((float) $result['confidence'] / 10) : 0.5;
 
         // Check result type/category
         $type = $result['components']['_type'] ?? '';
-        $typeAccuracy = $this->getTypeAccuracy($type);
-        $score += $typeAccuracy * 0.3;
+        $typeAccuracy = $type !== '' ? $this->getTypeAccuracy($type) : 0.5;
 
-        // Check word matching
-        $matchAccuracy = $this->calculateMatchAccuracy($originalAddress, $result['formatted'] ?? '');
-        $score += $matchAccuracy * 0.3;
+        // Check word matching (returnedAddress, originalAddress)
+        $formatted = $result['formatted'] ?? '';
+        $matchAccuracy = $this->calculateMatchAccuracy($formatted, $originalAddress);
+
+        $score = ($confidence * 0.4) + ($typeAccuracy * 0.35) + ($matchAccuracy * 0.25);
 
         return max(0.0, min(1.0, $score));
     }

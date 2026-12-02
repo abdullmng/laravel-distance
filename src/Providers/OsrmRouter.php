@@ -6,6 +6,7 @@ use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\RouteResult;
 use Abdullmng\Distance\Exceptions\RoutingException;
+use Abdullmng\Distance\Support\UnitConverter;
 use Abdullmng\Distance\Traits\CacheableRouting;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -36,23 +37,24 @@ class OsrmRouter implements RoutingInterface
      */
     public function route(Coordinate $from, Coordinate $to, array $options = []): ?RouteResult
     {
-        $cacheKey = $this->getCacheKey('route', "{$from->longitude},{$from->latitude}:{$to->longitude},{$to->latitude}");
+        $profile = $options['mode'] ?? 'driving';
+        $unit = $options['unit'] ?? $this->config['unit'] ?? 'kilometers';
+
+        // OSRM uses profile names: car, bike, foot
+        $osrmProfile = match ($profile) {
+            'driving', 'car' => 'car',
+            'cycling', 'bike', 'bicycle' => 'bike',
+            'walking', 'foot' => 'foot',
+            default => 'car',
+        };
+
+        $cacheKey = $this->getCacheKey('route', "{$osrmProfile}:{$unit}:{$from->longitude},{$from->latitude}:{$to->longitude},{$to->latitude}");
 
         if ($this->isCacheEnabled() && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
         }
 
         try {
-            $profile = $options['mode'] ?? 'driving';
-            
-            // OSRM uses profile names: car, bike, foot
-            $osrmProfile = match ($profile) {
-                'driving', 'car' => 'car',
-                'cycling', 'bike', 'bicycle' => 'bike',
-                'walking', 'foot' => 'foot',
-                default => 'car',
-            };
-
             // OSRM format: /route/v1/{profile}/{lon},{lat};{lon},{lat}
             $path = "route/v1/{$osrmProfile}/{$from->longitude},{$from->latitude};{$to->longitude},{$to->latitude}";
 
@@ -66,16 +68,15 @@ class OsrmRouter implements RoutingInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (empty($data['routes'])) {
+            if (!is_array($data) || empty($data['routes'])) {
                 throw RoutingException::noRouteFound();
             }
 
             $route = $data['routes'][0];
-            $unit = $this->config['unit'] ?? 'kilometers';
 
             // OSRM returns distance in meters
-            $distanceInMeters = $route['distance'];
-            $distance = $this->convertDistance($distanceInMeters, 'meters', $unit);
+            $distanceInMeters = (float) $route['distance'];
+            $distance = UnitConverter::convert($distanceInMeters, 'meters', $unit);
 
             $steps = [];
             if (!empty($route['legs'][0]['steps'])) {
@@ -109,35 +110,6 @@ class OsrmRouter implements RoutingInterface
         } catch (GuzzleException $e) {
             throw RoutingException::apiError($e->getMessage());
         }
-    }
-
-    /**
-     * Convert distance from one unit to another.
-     *
-     * @param float $distance
-     * @param string $fromUnit
-     * @param string $toUnit
-     * @return float
-     */
-    private function convertDistance(float $distance, string $fromUnit, string $toUnit): float
-    {
-        // First convert to meters
-        $meters = match ($fromUnit) {
-            'kilometers', 'km' => $distance * 1000,
-            'miles', 'mi' => $distance * 1609.34,
-            'meters', 'm' => $distance,
-            'feet', 'ft' => $distance * 0.3048,
-            default => $distance,
-        };
-
-        // Then convert to target unit
-        return match ($toUnit) {
-            'kilometers', 'km' => $meters / 1000,
-            'miles', 'mi' => $meters / 1609.34,
-            'meters', 'm' => $meters,
-            'feet', 'ft' => $meters / 0.3048,
-            default => $meters / 1000,
-        };
     }
 }
 

@@ -20,7 +20,7 @@ class MapboxGeocoder extends AbstractGeocoder
         }
 
         // Ensure base_uri ends with / for proper path resolution
-        $baseUri = rtrim($config['url'], '/') . '/';
+        $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/geocoding/v5/mapbox.places', '/') . '/';
 
         $this->client = new Client([
             'base_uri' => $baseUri,
@@ -88,45 +88,6 @@ class MapboxGeocoder extends AbstractGeocoder
     /**
      * {@inheritdoc}
      */
-    public function geocodeStructured(StructuredAddress $address): ?Coordinate
-    {
-        // Mapbox doesn't have native structured geocoding, so we build a formatted query
-        $queryParts = array_filter([
-            $address->houseNumber ? "No. {$address->houseNumber}" : null,
-            $address->street,
-            $address->neighbourhood,
-            $address->suburb,
-            $address->city,
-            $address->state,
-            $address->postalCode,
-            $address->country,
-        ]);
-
-        $query = implode(', ', $queryParts);
-
-        $coordinate = $this->geocode($query);
-
-        if ($coordinate && $coordinate->accuracy !== null) {
-            // Boost accuracy for structured addresses
-            $structuredBonus = $address->getQualityScore() * 0.15;
-            $newAccuracy = min(1.0, $coordinate->accuracy + $structuredBonus);
-
-            return new Coordinate(
-                latitude: $coordinate->latitude,
-                longitude: $coordinate->longitude,
-                formattedAddress: $coordinate->formattedAddress,
-                accuracy: $newAccuracy,
-                source: $coordinate->source,
-                metadata: array_merge($coordinate->metadata ?? [], ['structured' => true])
-            );
-        }
-
-        return $coordinate;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function reverse(float $latitude, float $longitude): ?string
     {
         $cacheKey = $this->getCacheKey('reverse', "{$latitude},{$longitude}");
@@ -171,24 +132,18 @@ class MapboxGeocoder extends AbstractGeocoder
      */
     private function calculateAccuracy(array $feature, string $originalAddress): float
     {
-        $score = 0.5; // Base score
-
         // Mapbox provides relevance score (0-1)
-        if (isset($feature['relevance'])) {
-            $score += $feature['relevance'] * 0.4;
-        }
+        $relevance = (float) ($feature['relevance'] ?? 0.5);
 
         // Check place type
         $placeTypes = $feature['place_type'] ?? [];
-        if (!empty($placeTypes)) {
-            $type = $placeTypes[0];
-            $typeAccuracy = $this->getTypeAccuracy($type);
-            $score += $typeAccuracy * 0.3;
-        }
+        $typeAccuracy = !empty($placeTypes) ? $this->getTypeAccuracy($placeTypes[0]) : 0.5;
 
-        // Check word matching
-        $matchAccuracy = $this->calculateMatchAccuracy($originalAddress, $feature['place_name'] ?? '');
-        $score += $matchAccuracy * 0.3;
+        // Check word matching (returnedAddress, originalAddress)
+        $placeName = $feature['place_name'] ?? '';
+        $matchAccuracy = $this->calculateMatchAccuracy($placeName, $originalAddress);
+
+        $score = ($relevance * 0.4) + ($typeAccuracy * 0.35) + ($matchAccuracy * 0.25);
 
         return max(0.0, min(1.0, $score));
     }

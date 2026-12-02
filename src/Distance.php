@@ -7,6 +7,7 @@ use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\DistanceResult;
 use Abdullmng\Distance\DTOs\RouteResult;
+use Abdullmng\Distance\Exceptions\GeocodingException;
 use Abdullmng\Distance\Services\DistanceCalculator;
 
 class Distance
@@ -141,24 +142,30 @@ class Distance
         $fromCoordinate = $this->resolveCoordinate($from);
         $toCoordinate = $this->resolveCoordinate($to);
 
-        // Merge with default routing mode from config
+        // Merge with default routing mode and unit
         if (!isset($options['mode'])) {
             $options['mode'] = config('distance.routing_mode', 'driving');
+        }
+
+        if (!isset($options['unit'])) {
+            $options['unit'] = $this->unit;
         }
 
         return $this->router->route($fromCoordinate, $toCoordinate, $options);
     }
 
     /**
-     * Set the default unit for distance calculations.
+     * Return a new Distance instance with the given default unit.
      *
      * @param string $unit
      * @return self
      */
     public function unit(string $unit): self
     {
-        $this->unit = $unit;
-        return $this;
+        $clone = clone $this;
+        $clone->unit = $unit;
+
+        return $clone;
     }
 
     /**
@@ -166,6 +173,7 @@ class Distance
      *
      * @param string|Coordinate $location
      * @return Coordinate
+     * @throws GeocodingException
      */
     private function resolveCoordinate($location): Coordinate
     {
@@ -180,7 +188,13 @@ class Distance
             }
 
             // Otherwise, geocode the address
-            return $this->geocoder->geocode($location);
+            $coordinate = $this->geocoder->geocode($location);
+
+            if ($coordinate === null) {
+                throw GeocodingException::invalidAddress($location);
+            }
+
+            return $coordinate;
         }
 
         throw new \InvalidArgumentException('Location must be a string address, coordinate string, or Coordinate object');

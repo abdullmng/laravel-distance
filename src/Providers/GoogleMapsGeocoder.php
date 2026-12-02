@@ -20,7 +20,7 @@ class GoogleMapsGeocoder extends AbstractGeocoder
         }
 
         $this->client = new Client([
-            'base_uri' => $config['url'],
+            'base_uri' => $config['url'] ?? 'https://maps.googleapis.com/maps/api/geocode/json',
             'timeout' => $config['timeout'] ?? 10,
         ]);
     }
@@ -113,6 +113,10 @@ class GoogleMapsGeocoder extends AbstractGeocoder
 
         if ($address->country) {
             $components[] = "country:{$address->country}";
+        }
+
+        if (empty($components)) {
+            return $this->geocode($address->toString());
         }
 
         $cacheKey = $this->getCacheKey('geocode_structured', implode('|', $components));
@@ -215,8 +219,6 @@ class GoogleMapsGeocoder extends AbstractGeocoder
      */
     private function calculateAccuracy(array $result, string $originalAddress): float
     {
-        $score = 0.6; // Google has higher base score
-
         // Google provides location_type which indicates accuracy
         $locationType = $result['geometry']['location_type'] ?? '';
         $locationTypeScore = match ($locationType) {
@@ -226,19 +228,16 @@ class GoogleMapsGeocoder extends AbstractGeocoder
             'APPROXIMATE' => 0.3,        // Approximate location
             default => 0.5,
         };
-        $score += $locationTypeScore * 0.3;
 
         // Check result types
         $types = $result['types'] ?? [];
-        if (!empty($types)) {
-            $type = $types[0];
-            $typeAccuracy = $this->getTypeAccuracy($type);
-            $score += $typeAccuracy * 0.3;
-        }
+        $typeAccuracy = !empty($types) ? $this->getTypeAccuracy($types[0]) : 0.5;
 
-        // Check word matching
-        $matchAccuracy = $this->calculateMatchAccuracy($originalAddress, $result['formatted_address'] ?? '');
-        $score += $matchAccuracy * 0.2;
+        // Check word matching (returnedAddress, originalAddress)
+        $formatted = $result['formatted_address'] ?? '';
+        $matchAccuracy = $this->calculateMatchAccuracy($formatted, $originalAddress);
+
+        $score = ($locationTypeScore * 0.4) + ($typeAccuracy * 0.35) + ($matchAccuracy * 0.25);
 
         return max(0.0, min(1.0, $score));
     }

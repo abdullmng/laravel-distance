@@ -2,6 +2,8 @@
 
 namespace Abdullmng\Distance\DTOs;
 
+use Abdullmng\Distance\Support\UnitConverter;
+
 class DistanceResult
 {
     public function __construct(
@@ -19,13 +21,7 @@ class DistanceResult
      */
     public function inKilometers(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance,
-            'miles', 'mi' => $this->distance * 1.60934,
-            'meters', 'm' => $this->distance / 1000,
-            'feet', 'ft' => $this->distance * 0.0003048,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'kilometers');
     }
 
     /**
@@ -35,13 +31,7 @@ class DistanceResult
      */
     public function inMiles(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance * 0.621371,
-            'miles', 'mi' => $this->distance,
-            'meters', 'm' => $this->distance * 0.000621371,
-            'feet', 'ft' => $this->distance * 0.000189394,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'miles');
     }
 
     /**
@@ -51,13 +41,7 @@ class DistanceResult
      */
     public function inMeters(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance * 1000,
-            'miles', 'mi' => $this->distance * 1609.34,
-            'meters', 'm' => $this->distance,
-            'feet', 'ft' => $this->distance * 0.3048,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'meters');
     }
 
     /**
@@ -67,13 +51,7 @@ class DistanceResult
      */
     public function inFeet(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance * 3280.84,
-            'miles', 'mi' => $this->distance * 5280,
-            'meters', 'm' => $this->distance * 3.28084,
-            'feet', 'ft' => $this->distance,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'feet');
     }
 
     /**

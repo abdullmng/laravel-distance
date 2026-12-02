@@ -102,6 +102,7 @@ class DistanceServiceProvider extends ServiceProvider
     {
         return [
             GeocoderInterface::class,
+            RoutingInterface::class,
             DistanceCalculator::class,
             Distance::class,
             'distance',

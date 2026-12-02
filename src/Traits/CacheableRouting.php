@@ -15,13 +15,13 @@ trait CacheableRouting
     }
 
     /**
-     * Get cache duration in minutes.
+     * Get cache duration in seconds.
      *
      * @return int
      */
     protected function getCacheDuration(): int
     {
-        return config('distance.cache.duration', 1440);
+        return (int) config('distance.cache.duration', 1440) * 60;
     }
 
     /**
@@ -34,7 +34,8 @@ trait CacheableRouting
     protected function getCacheKey(string $type, string $identifier): string
     {
         $prefix = config('distance.cache.prefix', 'routing');
-        return "{$prefix}:{$type}:" . md5($identifier);
+        $provider = strtolower(class_basename($this));
+        return "{$prefix}:{$provider}:{$type}:" . md5($identifier);
     }
 }
 

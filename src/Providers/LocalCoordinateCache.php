@@ -22,7 +22,7 @@ class LocalCoordinateCache implements GeocoderInterface
      */
     public function __construct(array $coordinates = [], ?GeocoderInterface $fallbackGeocoder = null)
     {
-        $this->coordinates = $coordinates;
+        $this->addMany($coordinates);
         $this->fallbackGeocoder = $fallbackGeocoder;
     }
 
@@ -53,28 +53,41 @@ class LocalCoordinateCache implements GeocoderInterface
     }
 
     /**
+     * Look up an address in the local coordinate cache only.
+     */
+    private function findInCache(string $address): ?Coordinate
+    {
+        $key = $this->normalizeAddress($address);
+
+        if (!isset($this->coordinates[$key])) {
+            return null;
+        }
+
+        $cached = $this->coordinates[$key];
+
+        // Ensure cached coordinate has high accuracy marker
+        if ($cached->accuracy === null || $cached->accuracy < 1.0) {
+            return new Coordinate(
+                latitude: $cached->latitude,
+                longitude: $cached->longitude,
+                formattedAddress: $cached->formattedAddress ?? $address,
+                accuracy: 1.0, // Local cache is always 100% accurate
+                source: 'local_cache',
+                metadata: array_merge($cached->metadata ?? [], ['cached' => true])
+            );
+        }
+
+        return $cached;
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function geocode(string $address): ?Coordinate
     {
-        $key = $this->normalizeAddress($address);
+        $cached = $this->findInCache($address);
 
-        // Check if we have this address in our local cache
-        if (isset($this->coordinates[$key])) {
-            $cached = $this->coordinates[$key];
-            
-            // Ensure cached coordinate has high accuracy marker
-            if ($cached->accuracy === null || $cached->accuracy < 1.0) {
-                return new Coordinate(
-                    latitude: $cached->latitude,
-                    longitude: $cached->longitude,
-                    formattedAddress: $cached->formattedAddress ?? $address,
-                    accuracy: 1.0, // Local cache is always 100% accurate
-                    source: 'local_cache',
-                    metadata: array_merge($cached->metadata ?? [], ['cached' => true])
-                );
-            }
-            
+        if ($cached !== null) {
             return $cached;
         }
 
@@ -98,14 +111,14 @@ class LocalCoordinateCache implements GeocoderInterface
      */
     public function geocodeStructured(StructuredAddress $address): ?Coordinate
     {
-        // Try with the full address string first
-        $result = $this->geocode($address->toString());
-        
-        if ($result) {
-            return $result;
+        // Check local cache only first (do not fall back to unstructured geocode)
+        $cached = $this->findInCache($address->toString());
+
+        if ($cached !== null) {
+            return $cached;
         }
 
-        // Fall back to external geocoder if available
+        // Fall back to external geocoder's structured geocoding if available
         if ($this->fallbackGeocoder) {
             $result = $this->fallbackGeocoder->geocodeStructured($address);
             

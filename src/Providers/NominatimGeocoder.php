@@ -2,7 +2,6 @@
 
 namespace Abdullmng\Distance\Providers;
 
-use Abdullmng\Distance\Contracts\GeocoderInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
@@ -10,16 +9,13 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Cache;
 
-class NominatimGeocoder implements GeocoderInterface
+class NominatimGeocoder extends AbstractGeocoder
 {
-    private Client $client;
-    private array $config;
-
-    public function __construct(array $config)
+    public function __construct(array $config = [])
     {
         $this->config = $config;
         $this->client = new Client([
-            'base_uri' => $config['url'],
+            'base_uri' => $config['url'] ?? 'https://nominatim.openstreetmap.org',
             'timeout' => $config['timeout'] ?? 10,
             'headers' => [
                 'User-Agent' => $config['user_agent'] ?? 'LaravelDistancePackage/1.0',
@@ -50,7 +46,7 @@ class NominatimGeocoder implements GeocoderInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (empty($data)) {
+            if (!is_array($data) || empty($data)) {
                 throw GeocodingException::invalidAddress($address);
             }
 
@@ -115,7 +111,7 @@ class NominatimGeocoder implements GeocoderInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (empty($data)) {
+            if (!is_array($data) || empty($data)) {
                 throw GeocodingException::invalidAddress($address->toString());
             }
 
@@ -174,7 +170,7 @@ class NominatimGeocoder implements GeocoderInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (empty($data) || !isset($data['display_name'])) {
+            if (!is_array($data) || empty($data) || !isset($data['display_name'])) {
                 return null;
             }
 
@@ -191,33 +187,13 @@ class NominatimGeocoder implements GeocoderInterface
     }
 
     /**
-     * Check if caching is enabled.
-     *
-     * @return bool
-     */
-    private function isCacheEnabled(): bool
-    {
-        return config('distance.cache.enabled', true);
-    }
-
-    /**
-     * Get cache duration in seconds.
-     *
-     * @return int
-     */
-    private function getCacheDuration(): int
-    {
-        return config('distance.cache.duration', 1440) * 60;
-    }
-
-    /**
      * Generate cache key.
      *
      * @param string $type
      * @param string $value
      * @return string
      */
-    private function getCacheKey(string $type, string $value): string
+    protected function getCacheKey(string $type, string $value): string
     {
         $prefix = config('distance.cache.prefix', 'geocoding');
         return "{$prefix}:nominatim:{$type}:" . md5($value);

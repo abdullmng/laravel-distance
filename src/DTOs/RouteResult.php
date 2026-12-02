@@ -2,6 +2,8 @@
 
 namespace Abdullmng\Distance\DTOs;
 
+use Abdullmng\Distance\Support\UnitConverter;
+
 class RouteResult
 {
     public function __construct(
@@ -24,13 +26,7 @@ class RouteResult
      */
     public function inKilometers(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance,
-            'miles', 'mi' => $this->distance * 1.60934,
-            'meters', 'm' => $this->distance / 1000,
-            'feet', 'ft' => $this->distance * 0.0003048,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'kilometers');
     }
 
     /**
@@ -40,13 +36,7 @@ class RouteResult
      */
     public function inMiles(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance * 0.621371,
-            'miles', 'mi' => $this->distance,
-            'meters', 'm' => $this->distance * 0.000621371,
-            'feet', 'ft' => $this->distance * 0.000189394,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'miles');
     }
 
     /**
@@ -56,13 +46,7 @@ class RouteResult
      */
     public function inMeters(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance * 1000,
-            'miles', 'mi' => $this->distance * 1609.34,
-            'meters', 'm' => $this->distance,
-            'feet', 'ft' => $this->distance * 0.3048,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'meters');
     }
 
     /**
@@ -72,13 +56,7 @@ class RouteResult
      */
     public function inFeet(): float
     {
-        return match ($this->unit) {
-            'kilometers', 'km' => $this->distance * 3280.84,
-            'miles', 'mi' => $this->distance * 5280,
-            'meters', 'm' => $this->distance * 3.28084,
-            'feet', 'ft' => $this->distance,
-            default => $this->distance,
-        };
+        return UnitConverter::convert($this->distance, $this->unit, 'feet');
     }
 
     /**
@@ -112,8 +90,9 @@ class RouteResult
             return null;
         }
 
-        $hours = floor($this->duration / 3600);
-        $minutes = floor(($this->duration % 3600) / 60);
+        $totalSeconds = (int) round($this->duration);
+        $hours = intdiv($totalSeconds, 3600);
+        $minutes = intdiv($totalSeconds % 3600, 60);
 
         if ($hours > 0) {
             return "{$hours}h {$minutes}m";

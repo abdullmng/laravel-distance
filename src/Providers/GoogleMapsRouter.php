@@ -6,6 +6,7 @@ use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\RouteResult;
 use Abdullmng\Distance\Exceptions\RoutingException;
+use Abdullmng\Distance\Support\UnitConverter;
 use Abdullmng\Distance\Traits\CacheableRouting;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -37,24 +38,25 @@ class GoogleMapsRouter implements RoutingInterface
      */
     public function route(Coordinate $from, Coordinate $to, array $options = []): ?RouteResult
     {
-        $cacheKey = $this->getCacheKey('route', "{$from->latitude},{$from->longitude}:{$to->latitude},{$to->longitude}");
+        $mode = $options['mode'] ?? 'driving';
+        $unit = $options['unit'] ?? $this->config['unit'] ?? 'kilometers';
+
+        // Google Maps modes: driving, walking, bicycling, transit
+        $googleMode = match ($mode) {
+            'driving', 'car' => 'driving',
+            'cycling', 'bike', 'bicycle' => 'bicycling',
+            'walking', 'foot' => 'walking',
+            'transit' => 'transit',
+            default => 'driving',
+        };
+
+        $cacheKey = $this->getCacheKey('route', "{$googleMode}:{$unit}:{$from->latitude},{$from->longitude}:{$to->latitude},{$to->longitude}");
 
         if ($this->isCacheEnabled() && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
         }
 
         try {
-            $mode = $options['mode'] ?? 'driving';
-            
-            // Google Maps modes: driving, walking, bicycling, transit
-            $googleMode = match ($mode) {
-                'driving', 'car' => 'driving',
-                'cycling', 'bike', 'bicycle' => 'bicycling',
-                'walking', 'foot' => 'walking',
-                'transit' => 'transit',
-                default => 'driving',
-            };
-
             $response = $this->client->get('json', [
                 'query' => [
                     'origin' => "{$from->latitude},{$from->longitude}",
@@ -66,17 +68,16 @@ class GoogleMapsRouter implements RoutingInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if ($data['status'] !== 'OK' || empty($data['routes'])) {
+            if (!is_array($data) || ($data['status'] ?? null) !== 'OK' || empty($data['routes'])) {
                 throw RoutingException::noRouteFound();
             }
 
             $route = $data['routes'][0];
             $leg = $route['legs'][0];
-            $unit = $this->config['unit'] ?? 'kilometers';
 
             // Google returns distance in meters
-            $distanceInMeters = $leg['distance']['value'];
-            $distance = $this->convertDistance($distanceInMeters, 'meters', $unit);
+            $distanceInMeters = (float) $leg['distance']['value'];
+            $distance = UnitConverter::convert($distanceInMeters, 'meters', $unit);
 
             $steps = [];
             if (!empty($leg['steps'])) {
@@ -110,35 +111,6 @@ class GoogleMapsRouter implements RoutingInterface
         } catch (GuzzleException $e) {
             throw RoutingException::apiError($e->getMessage());
         }
-    }
-
-    /**
-     * Convert distance from one unit to another.
-     *
-     * @param float $distance
-     * @param string $fromUnit
-     * @param string $toUnit
-     * @return float
-     */
-    private function convertDistance(float $distance, string $fromUnit, string $toUnit): float
-    {
-        // First convert to meters
-        $meters = match ($fromUnit) {
-            'kilometers', 'km' => $distance * 1000,
-            'miles', 'mi' => $distance * 1609.34,
-            'meters', 'm' => $distance,
-            'feet', 'ft' => $distance * 0.3048,
-            default => $distance,
-        };
-
-        // Then convert to target unit
-        return match ($toUnit) {
-            'kilometers', 'km' => $meters / 1000,
-            'miles', 'mi' => $meters / 1609.34,
-            'meters', 'm' => $meters,
-            'feet', 'ft' => $meters / 0.3048,
-            default => $meters / 1000,
-        };
     }
 }
 
