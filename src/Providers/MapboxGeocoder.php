@@ -5,7 +5,7 @@ namespace Abdullmng\Distance\Providers;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
-use GuzzleHttp\Client;
+use Abdullmng\Distance\Support\HttpClientFactory;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Cache;
 
@@ -22,7 +22,7 @@ class MapboxGeocoder extends AbstractGeocoder
         // Ensure base_uri ends with / for proper path resolution
         $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/geocoding/v5/mapbox.places', '/') . '/';
 
-        $this->client = new Client([
+        $this->client = HttpClientFactory::create([
             'base_uri' => $baseUri,
             'timeout' => $config['timeout'] ?? 10,
         ]);

@@ -4,6 +4,9 @@ All notable changes to `laravel-distance` will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Wired up `distance.retry` configuration via `HttpClientFactory` with Guzzle retry middleware (exponential backoff and `Retry-After` support for `429`, `5xx`, and `ConnectException`)
+
 ### Fixed
 - Scoped routing cache keys by provider, mode, and unit, and fixed cache TTL to use seconds instead of minutes
 - Normalized `LocalCoordinateCache` keys on construction and fixed `geocodeStructured()` fallback flow

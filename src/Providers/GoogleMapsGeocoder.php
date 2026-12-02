@@ -5,7 +5,7 @@ namespace Abdullmng\Distance\Providers;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
-use GuzzleHttp\Client;
+use Abdullmng\Distance\Support\HttpClientFactory;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Cache;
 
@@ -19,7 +19,7 @@ class GoogleMapsGeocoder extends AbstractGeocoder
             throw GeocodingException::noApiKey();
         }
 
-        $this->client = new Client([
+        $this->client = HttpClientFactory::create([
             'base_uri' => $config['url'] ?? 'https://maps.googleapis.com/maps/api/geocode/json',
             'timeout' => $config['timeout'] ?? 10,
         ]);

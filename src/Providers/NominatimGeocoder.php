@@ -5,7 +5,7 @@ namespace Abdullmng\Distance\Providers;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
-use GuzzleHttp\Client;
+use Abdullmng\Distance\Support\HttpClientFactory;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Cache;
 
@@ -14,7 +14,7 @@ class NominatimGeocoder extends AbstractGeocoder
     public function __construct(array $config = [])
     {
         $this->config = $config;
-        $this->client = new Client([
+        $this->client = HttpClientFactory::create([
             'base_uri' => $config['url'] ?? 'https://nominatim.openstreetmap.org',
             'timeout' => $config['timeout'] ?? 10,
             'headers' => [

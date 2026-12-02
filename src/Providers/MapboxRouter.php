@@ -6,6 +6,7 @@ use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\RouteResult;
 use Abdullmng\Distance\Exceptions\RoutingException;
+use Abdullmng\Distance\Support\HttpClientFactory;
 use Abdullmng\Distance\Support\UnitConverter;
 use Abdullmng\Distance\Traits\CacheableRouting;
 use GuzzleHttp\Client;
@@ -30,7 +31,7 @@ class MapboxRouter implements RoutingInterface
         // Ensure base_uri ends with / for proper path resolution
         $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/directions/v5/mapbox', '/') . '/';
 
-        $this->client = new Client([
+        $this->client = HttpClientFactory::create([
             'base_uri' => $baseUri,
             'timeout' => $config['timeout'] ?? 10,
         ]);

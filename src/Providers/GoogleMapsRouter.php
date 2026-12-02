@@ -6,6 +6,7 @@ use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\RouteResult;
 use Abdullmng\Distance\Exceptions\RoutingException;
+use Abdullmng\Distance\Support\HttpClientFactory;
 use Abdullmng\Distance\Support\UnitConverter;
 use Abdullmng\Distance\Traits\CacheableRouting;
 use GuzzleHttp\Client;
@@ -27,7 +28,7 @@ class GoogleMapsRouter implements RoutingInterface
             throw RoutingException::noApiKey();
         }
 
-        $this->client = new Client([
+        $this->client = HttpClientFactory::create([
             'base_uri' => $config['url'] ?? 'https://maps.googleapis.com/maps/api/directions/',
             'timeout' => $config['timeout'] ?? 10,
         ]);
