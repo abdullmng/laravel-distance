@@ -147,6 +147,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Routing Fallback Chain
+    |--------------------------------------------------------------------------
+    |
+    | Enable fallback chain to try multiple routing providers in order.
+    | If enabled, the system will try providers in the order specified until
+    | a route is successfully calculated.
+    |
+    */
+
+    'use_routing_fallback' => env('ROUTING_USE_FALLBACK', false),
+
+    'fallback_routing_providers' => [
+        'osrm',    // Try free provider first
+        'mapbox',  // Then Mapbox
+        // 'google', // Uncomment to use Google as last resort
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Routing Providers Configuration
     |--------------------------------------------------------------------------
     |

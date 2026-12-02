@@ -4,6 +4,7 @@ namespace Abdullmng\Distance;
 
 use Abdullmng\Distance\Contracts\GeocoderInterface;
 use Abdullmng\Distance\Contracts\RoutingInterface;
+use Abdullmng\Distance\Providers\FallbackRouter;
 use Abdullmng\Distance\Providers\GoogleMapsGeocoder;
 use Abdullmng\Distance\Providers\GoogleMapsRouter;
 use Abdullmng\Distance\Providers\MapboxGeocoder;
@@ -48,16 +49,11 @@ class DistanceServiceProvider extends ServiceProvider
 
         // Register the routing provider based on configuration
         $this->app->singleton(RoutingInterface::class, function ($app) {
-            $provider = config('distance.default_routing_provider', 'osrm');
-            $config = config("distance.routing_providers.{$provider}", []);
-            $config['unit'] = config('distance.unit', 'kilometers');
+            if (config('distance.use_routing_fallback', false)) {
+                return $this->createFallbackRouter();
+            }
 
-            return match ($provider) {
-                'google' => new GoogleMapsRouter($config),
-                'mapbox' => new MapboxRouter($config),
-                'osrm' => new OsrmRouter($config),
-                default => new OsrmRouter($config),
-            };
+            return $this->createRouter(config('distance.default_routing_provider', 'osrm'));
         });
 
         // Register the distance calculator
@@ -181,5 +177,46 @@ class DistanceServiceProvider extends ServiceProvider
         }
 
         return new \Abdullmng\Distance\Providers\LocalCoordinateCache($coordinates, $fallbackGeocoder);
+    }
+
+    /**
+     * Create a routing instance for the given provider.
+     *
+     * @param string $provider
+     * @return RoutingInterface
+     */
+    private function createRouter(string $provider): RoutingInterface
+    {
+        $config = config("distance.routing_providers.{$provider}", []);
+        $config['unit'] = config('distance.unit', 'kilometers');
+
+        return match ($provider) {
+            'google' => new GoogleMapsRouter($config),
+            'mapbox' => new MapboxRouter($config),
+            'osrm' => new OsrmRouter($config),
+            default => new OsrmRouter($config),
+        };
+    }
+
+    /**
+     * Create a fallback router with multiple providers.
+     *
+     * @return RoutingInterface
+     */
+    private function createFallbackRouter(): RoutingInterface
+    {
+        $providerNames = config('distance.fallback_routing_providers', ['osrm']);
+        $routers = [];
+
+        foreach ($providerNames as $providerName) {
+            try {
+                $routers[] = $this->createRouter($providerName);
+            } catch (\Exception $e) {
+                // Skip providers that fail to initialize (e.g., missing API key)
+                continue;
+            }
+        }
+
+        return new FallbackRouter($routers);
     }
 }

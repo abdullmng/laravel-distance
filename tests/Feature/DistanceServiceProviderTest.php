@@ -8,6 +8,7 @@ use Abdullmng\Distance\Distance;
 use Abdullmng\Distance\DistanceServiceProvider;
 use Abdullmng\Distance\Facades\Distance as DistanceFacade;
 use Abdullmng\Distance\Providers\FallbackGeocoder;
+use Abdullmng\Distance\Providers\FallbackRouter;
 use Abdullmng\Distance\Providers\LocalCoordinateCache;
 use Abdullmng\Distance\Providers\NominatimGeocoder;
 use Abdullmng\Distance\Providers\OsrmRouter;
@@ -64,5 +65,16 @@ class DistanceServiceProviderTest extends TestCase
         $geocoder = $this->app->make(GeocoderInterface::class);
 
         $this->assertInstanceOf(FallbackGeocoder::class, $geocoder);
+    }
+
+    public function test_uses_fallback_router_when_enabled(): void
+    {
+        config()->set('distance.use_routing_fallback', true);
+        config()->set('distance.fallback_routing_providers', ['osrm']);
+
+        $this->app->forgetInstance(RoutingInterface::class);
+        $router = $this->app->make(RoutingInterface::class);
+
+        $this->assertInstanceOf(FallbackRouter::class, $router);
     }
 }
