@@ -14,11 +14,12 @@ use Abdullmng\Distance\DTOs\StructuredAddress;
 class LocalCoordinateCache implements GeocoderInterface
 {
     private array $coordinates = [];
+
     private ?GeocoderInterface $fallbackGeocoder;
 
     /**
-     * @param array $coordinates Array of address => Coordinate mappings
-     * @param GeocoderInterface|null $fallbackGeocoder Geocoder to use if address not in cache
+     * @param  array  $coordinates  Array of address => Coordinate mappings
+     * @param  GeocoderInterface|null  $fallbackGeocoder  Geocoder to use if address not in cache
      */
     public function __construct(array $coordinates = [], ?GeocoderInterface $fallbackGeocoder = null)
     {
@@ -28,10 +29,6 @@ class LocalCoordinateCache implements GeocoderInterface
 
     /**
      * Add a known coordinate to the cache.
-     *
-     * @param string $address
-     * @param Coordinate $coordinate
-     * @return void
      */
     public function add(string $address, Coordinate $coordinate): void
     {
@@ -41,9 +38,6 @@ class LocalCoordinateCache implements GeocoderInterface
 
     /**
      * Add multiple coordinates at once.
-     *
-     * @param array $coordinates
-     * @return void
      */
     public function addMany(array $coordinates): void
     {
@@ -59,7 +53,7 @@ class LocalCoordinateCache implements GeocoderInterface
     {
         $key = $this->normalizeAddress($address);
 
-        if (!isset($this->coordinates[$key])) {
+        if (! isset($this->coordinates[$key])) {
             return null;
         }
 
@@ -94,12 +88,12 @@ class LocalCoordinateCache implements GeocoderInterface
         // Fall back to external geocoder if available
         if ($this->fallbackGeocoder) {
             $result = $this->fallbackGeocoder->geocode($address);
-            
+
             // Optionally cache the result for future use
             if ($result && $result->isHighAccuracy()) {
                 $this->add($address, $result);
             }
-            
+
             return $result;
         }
 
@@ -121,12 +115,12 @@ class LocalCoordinateCache implements GeocoderInterface
         // Fall back to external geocoder's structured geocoding if available
         if ($this->fallbackGeocoder) {
             $result = $this->fallbackGeocoder->geocodeStructured($address);
-            
+
             // Cache high-accuracy results
             if ($result && $result->isHighAccuracy()) {
                 $this->add($address->toString(), $result);
             }
-            
+
             return $result;
         }
 
@@ -141,7 +135,7 @@ class LocalCoordinateCache implements GeocoderInterface
         // Check if we have this coordinate in our cache
         foreach ($this->coordinates as $address => $coordinate) {
             // Check if coordinates match (within small tolerance)
-            if (abs($coordinate->latitude - $latitude) < 0.0001 && 
+            if (abs($coordinate->latitude - $latitude) < 0.0001 &&
                 abs($coordinate->longitude - $longitude) < 0.0001) {
                 return $coordinate->formattedAddress ?? $address;
             }
@@ -157,26 +151,21 @@ class LocalCoordinateCache implements GeocoderInterface
 
     /**
      * Normalize address for consistent matching.
-     *
-     * @param string $address
-     * @return string
      */
     private function normalizeAddress(string $address): string
     {
         // Convert to lowercase and remove extra whitespace
         $normalized = strtolower(trim($address));
         $normalized = preg_replace('/\s+/', ' ', $normalized);
-        
+
         // Remove common punctuation
         $normalized = str_replace([',', '.', ';'], '', $normalized);
-        
+
         return $normalized;
     }
 
     /**
      * Get all cached coordinates.
-     *
-     * @return array
      */
     public function getAll(): array
     {
@@ -185,12 +174,9 @@ class LocalCoordinateCache implements GeocoderInterface
 
     /**
      * Clear all cached coordinates.
-     *
-     * @return void
      */
     public function clear(): void
     {
         $this->coordinates = [];
     }
 }
-

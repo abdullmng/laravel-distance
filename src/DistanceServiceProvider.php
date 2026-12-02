@@ -5,9 +5,12 @@ namespace Abdullmng\Distance;
 use Abdullmng\Distance\Console\DistanceCheckCommand;
 use Abdullmng\Distance\Contracts\GeocoderInterface;
 use Abdullmng\Distance\Contracts\RoutingInterface;
+use Abdullmng\Distance\DTOs\Coordinate;
+use Abdullmng\Distance\Providers\FallbackGeocoder;
 use Abdullmng\Distance\Providers\FallbackRouter;
 use Abdullmng\Distance\Providers\GoogleMapsGeocoder;
 use Abdullmng\Distance\Providers\GoogleMapsRouter;
+use Abdullmng\Distance\Providers\LocalCoordinateCache;
 use Abdullmng\Distance\Providers\MapboxGeocoder;
 use Abdullmng\Distance\Providers\MapboxRouter;
 use Abdullmng\Distance\Providers\NominatimGeocoder;
@@ -20,13 +23,11 @@ class DistanceServiceProvider extends ServiceProvider
 {
     /**
      * Register services.
-     *
-     * @return void
      */
     public function register(): void
     {
         $this->mergeConfigFrom(
-            __DIR__ . '/../config/distance.php',
+            __DIR__.'/../config/distance.php',
             'distance'
         );
 
@@ -41,7 +42,7 @@ class DistanceServiceProvider extends ServiceProvider
             $localCoordinates = config('distance.local_coordinates', []);
             $geocoder = $this->createGeocoder(config('distance.default_provider', 'nominatim'));
 
-            if (!empty($localCoordinates)) {
+            if (! empty($localCoordinates)) {
                 return $this->createLocalCacheGeocoder($localCoordinates, $geocoder);
             }
 
@@ -59,7 +60,7 @@ class DistanceServiceProvider extends ServiceProvider
 
         // Register the distance calculator
         $this->app->singleton(DistanceCalculator::class, function ($app) {
-            return new DistanceCalculator();
+            return new DistanceCalculator;
         });
 
         // Register the main Distance service
@@ -78,14 +79,12 @@ class DistanceServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap services.
-     *
-     * @return void
      */
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__ . '/../config/distance.php' => config_path('distance.php'),
+                __DIR__.'/../config/distance.php' => config_path('distance.php'),
             ], 'distance-config');
 
             $this->commands([
@@ -96,8 +95,6 @@ class DistanceServiceProvider extends ServiceProvider
 
     /**
      * Get the services provided by the provider.
-     *
-     * @return array
      */
     public function provides(): array
     {
@@ -112,9 +109,6 @@ class DistanceServiceProvider extends ServiceProvider
 
     /**
      * Create a geocoder instance for the given provider.
-     *
-     * @param string $provider
-     * @return GeocoderInterface
      */
     private function createGeocoder(string $provider): GeocoderInterface
     {
@@ -131,8 +125,6 @@ class DistanceServiceProvider extends ServiceProvider
 
     /**
      * Create a fallback geocoder with multiple providers.
-     *
-     * @return GeocoderInterface
      */
     private function createFallbackGeocoder(): GeocoderInterface
     {
@@ -149,11 +141,11 @@ class DistanceServiceProvider extends ServiceProvider
         }
 
         $minimumAccuracy = config('distance.minimum_accuracy', 0.5);
-        $fallbackGeocoder = new \Abdullmng\Distance\Providers\FallbackGeocoder($providers, $minimumAccuracy);
+        $fallbackGeocoder = new FallbackGeocoder($providers, $minimumAccuracy);
 
         // Wrap with local cache if configured
         $localCoordinates = config('distance.local_coordinates', []);
-        if (!empty($localCoordinates)) {
+        if (! empty($localCoordinates)) {
             return $this->createLocalCacheGeocoder($localCoordinates, $fallbackGeocoder);
         }
 
@@ -162,17 +154,13 @@ class DistanceServiceProvider extends ServiceProvider
 
     /**
      * Create a local coordinate cache geocoder.
-     *
-     * @param array $localCoordinates
-     * @param GeocoderInterface $fallbackGeocoder
-     * @return GeocoderInterface
      */
     private function createLocalCacheGeocoder(array $localCoordinates, GeocoderInterface $fallbackGeocoder): GeocoderInterface
     {
         $coordinates = [];
 
         foreach ($localCoordinates as $address => $data) {
-            $coordinates[$address] = new \Abdullmng\Distance\DTOs\Coordinate(
+            $coordinates[$address] = new Coordinate(
                 latitude: $data['lat'],
                 longitude: $data['lon'],
                 formattedAddress: $data['formatted'] ?? $address,
@@ -181,14 +169,11 @@ class DistanceServiceProvider extends ServiceProvider
             );
         }
 
-        return new \Abdullmng\Distance\Providers\LocalCoordinateCache($coordinates, $fallbackGeocoder);
+        return new LocalCoordinateCache($coordinates, $fallbackGeocoder);
     }
 
     /**
      * Create a routing instance for the given provider.
-     *
-     * @param string $provider
-     * @return RoutingInterface
      */
     private function createRouter(string $provider): RoutingInterface
     {
@@ -205,8 +190,6 @@ class DistanceServiceProvider extends ServiceProvider
 
     /**
      * Create a fallback router with multiple providers.
-     *
-     * @return RoutingInterface
      */
     private function createFallbackRouter(): RoutingInterface
     {

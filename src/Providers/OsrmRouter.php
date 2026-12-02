@@ -18,6 +18,7 @@ class OsrmRouter implements RoutingInterface
     use CacheableRouting;
 
     private Client $client;
+
     private array $config;
 
     public function __construct(array $config)
@@ -25,7 +26,7 @@ class OsrmRouter implements RoutingInterface
         $this->config = $config;
 
         // Ensure base_uri ends with / for proper path resolution
-        $baseUri = rtrim($config['url'] ?? 'https://router.project-osrm.org', '/') . '/';
+        $baseUri = rtrim($config['url'] ?? 'https://router.project-osrm.org', '/').'/';
 
         $this->client = HttpClientFactory::create([
             'base_uri' => $baseUri,
@@ -69,7 +70,7 @@ class OsrmRouter implements RoutingInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (!is_array($data) || empty($data['routes'])) {
+            if (! is_array($data) || empty($data['routes'])) {
                 throw RoutingException::noRouteFound();
             }
 
@@ -80,7 +81,7 @@ class OsrmRouter implements RoutingInterface
             $distance = UnitConverter::convert($distanceInMeters, 'meters', $unit);
 
             $steps = [];
-            if (!empty($route['legs'][0]['steps'])) {
+            if (! empty($route['legs'][0]['steps'])) {
                 foreach ($route['legs'][0]['steps'] as $step) {
                     $steps[] = [
                         'distance' => $step['distance'],
@@ -113,4 +114,3 @@ class OsrmRouter implements RoutingInterface
         }
     }
 }
-

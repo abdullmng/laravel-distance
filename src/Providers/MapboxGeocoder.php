@@ -3,7 +3,6 @@
 namespace Abdullmng\Distance\Providers;
 
 use Abdullmng\Distance\DTOs\Coordinate;
-use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
 use Abdullmng\Distance\Support\HttpClientFactory;
 use GuzzleHttp\Exception\GuzzleException;
@@ -20,7 +19,7 @@ class MapboxGeocoder extends AbstractGeocoder
         }
 
         // Ensure base_uri ends with / for proper path resolution
-        $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/geocoding/v5/mapbox.places', '/') . '/';
+        $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/geocoding/v5/mapbox.places', '/').'/';
 
         $this->client = HttpClientFactory::create([
             'base_uri' => $baseUri,
@@ -125,10 +124,6 @@ class MapboxGeocoder extends AbstractGeocoder
 
     /**
      * Calculate accuracy score for Mapbox result.
-     *
-     * @param array $feature
-     * @param string $originalAddress
-     * @return float
      */
     private function calculateAccuracy(array $feature, string $originalAddress): float
     {
@@ -137,7 +132,7 @@ class MapboxGeocoder extends AbstractGeocoder
 
         // Check place type
         $placeTypes = $feature['place_type'] ?? [];
-        $typeAccuracy = !empty($placeTypes) ? $this->getTypeAccuracy($placeTypes[0]) : 0.5;
+        $typeAccuracy = ! empty($placeTypes) ? $this->getTypeAccuracy($placeTypes[0]) : 0.5;
 
         // Check word matching (returnedAddress, originalAddress)
         $placeName = $feature['place_name'] ?? '';
@@ -150,14 +145,11 @@ class MapboxGeocoder extends AbstractGeocoder
 
     /**
      * Get cache key with provider prefix.
-     *
-     * @param string $type
-     * @param string $value
-     * @return string
      */
     protected function getCacheKey(string $type, string $value): string
     {
         $prefix = config('distance.cache.prefix', 'geocoding');
-        return "{$prefix}:mapbox:{$type}:" . md5($value);
+
+        return "{$prefix}:mapbox:{$type}:".md5($value);
     }
 }

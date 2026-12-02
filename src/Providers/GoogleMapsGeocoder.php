@@ -212,10 +212,6 @@ class GoogleMapsGeocoder extends AbstractGeocoder
 
     /**
      * Calculate accuracy score for Google Maps result.
-     *
-     * @param array $result
-     * @param string $originalAddress
-     * @return float
      */
     private function calculateAccuracy(array $result, string $originalAddress): float
     {
@@ -231,7 +227,7 @@ class GoogleMapsGeocoder extends AbstractGeocoder
 
         // Check result types
         $types = $result['types'] ?? [];
-        $typeAccuracy = !empty($types) ? $this->getTypeAccuracy($types[0]) : 0.5;
+        $typeAccuracy = ! empty($types) ? $this->getTypeAccuracy($types[0]) : 0.5;
 
         // Check word matching (returnedAddress, originalAddress)
         $formatted = $result['formatted_address'] ?? '';
@@ -244,14 +240,11 @@ class GoogleMapsGeocoder extends AbstractGeocoder
 
     /**
      * Get cache key with provider prefix.
-     *
-     * @param string $type
-     * @param string $value
-     * @return string
      */
     protected function getCacheKey(string $type, string $value): string
     {
         $prefix = config('distance.cache.prefix', 'geocoding');
-        return "{$prefix}:google:{$type}:" . md5($value);
+
+        return "{$prefix}:google:{$type}:".md5($value);
     }
 }

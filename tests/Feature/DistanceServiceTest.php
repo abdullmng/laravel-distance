@@ -24,7 +24,7 @@ class DistanceServiceTest extends TestCase
     {
         $geocoder = Mockery::mock(GeocoderInterface::class);
         $router = Mockery::mock(RoutingInterface::class);
-        $distance = new Distance($geocoder, new DistanceCalculator(), $router, 'kilometers');
+        $distance = new Distance($geocoder, new DistanceCalculator, $router, 'kilometers');
 
         $milesInstance = $distance->unit('miles');
 
@@ -52,7 +52,7 @@ class DistanceServiceTest extends TestCase
             })
             ->andReturn(new RouteResult($from, $to, 3.5, 'miles'));
 
-        $distance = new Distance($geocoder, new DistanceCalculator(), $router, 'kilometers');
+        $distance = new Distance($geocoder, new DistanceCalculator, $router, 'kilometers');
         $result = $distance->unit('miles')->route($from, $to);
 
         $this->assertSame('miles', $result->unit);
@@ -65,7 +65,7 @@ class DistanceServiceTest extends TestCase
         $geocoder->shouldReceive('geocode')->once()->with('Unknown Place')->andReturnNull();
         $router = Mockery::mock(RoutingInterface::class);
 
-        $distance = new Distance($geocoder, new DistanceCalculator(), $router);
+        $distance = new Distance($geocoder, new DistanceCalculator, $router);
 
         $this->expectException(GeocodingException::class);
         $this->expectExceptionMessage('Could not geocode address: Unknown Place');
@@ -79,7 +79,7 @@ class DistanceServiceTest extends TestCase
         $geocoder->shouldNotReceive('geocode');
         $router = Mockery::mock(RoutingInterface::class);
 
-        $distance = new Distance($geocoder, new DistanceCalculator(), $router);
+        $distance = new Distance($geocoder, new DistanceCalculator, $router);
         $result = $distance->between('40.7128, -74.0060', '34.0522,-118.2437');
 
         $this->assertGreaterThan(3900, $result->distance);
@@ -97,7 +97,7 @@ class DistanceServiceTest extends TestCase
 
         $geocoder = Mockery::mock(GeocoderInterface::class);
         $router = Mockery::mock(RoutingInterface::class);
-        $distance = new Distance($geocoder, new DistanceCalculator(), $router);
+        $distance = new Distance($geocoder, new DistanceCalculator, $router);
 
         $sorted = $distance->sortByDistance($origin, $destinations, 'kilometers');
         $this->assertSame(['Philly', 'Boston', 'LA'], array_column($sorted, 'key'));
@@ -120,7 +120,7 @@ class DistanceServiceTest extends TestCase
             ->andReturn(new Coordinate(40.7128, -74.0060));
 
         $router = Mockery::mock(RoutingInterface::class);
-        $distance = new Distance($geocoder, new DistanceCalculator(), $router);
+        $distance = new Distance($geocoder, new DistanceCalculator, $router);
 
         $sorted = $distance->sortByDistance('New York', [
             new Coordinate(42.3601, -71.0589),

@@ -7,9 +7,9 @@ trait CalculatesGeocodingAccuracy
     /**
      * Calculate accuracy score based on how well the result matches the original query.
      *
-     * @param string $returnedAddress The address returned by the geocoder
-     * @param string $originalAddress The original address queried
-     * @param array $metadata Additional metadata to help calculate accuracy
+     * @param  string  $returnedAddress  The address returned by the geocoder
+     * @param  string  $originalAddress  The original address queried
+     * @param  array  $metadata  Additional metadata to help calculate accuracy
      * @return float 0-1 score (1 = highest accuracy)
      */
     protected function calculateMatchAccuracy(
@@ -25,15 +25,15 @@ trait CalculatesGeocodingAccuracy
         // Extract key words from original address (ignore common words)
         $commonWords = [
             'no', 'number', 'street', 'st', 'avenue', 'ave', 'road', 'rd',
-            'estate', 'close', 'drive', 'dr', 'lane', 'ln', 'way', 'place', 'pl'
+            'estate', 'close', 'drive', 'dr', 'lane', 'ln', 'way', 'place', 'pl',
         ];
-        
+
         $originalWords = array_filter(
             preg_split('/[\s,]+/', $originalLower),
-            fn($word) => strlen($word) > 2 && !in_array($word, $commonWords)
+            fn ($word) => strlen($word) > 2 && ! in_array($word, $commonWords)
         );
 
-        if (!empty($originalWords)) {
+        if (! empty($originalWords)) {
             $matchedWords = 0;
             foreach ($originalWords as $word) {
                 if (str_contains($displayName, $word)) {
@@ -61,7 +61,7 @@ trait CalculatesGeocodingAccuracy
     /**
      * Determine accuracy based on result type/category.
      *
-     * @param string $type The type/category of the geocoding result
+     * @param  string  $type  The type/category of the geocoding result
      * @return float 0-1 score
      */
     protected function getTypeAccuracy(string $type): float
@@ -98,12 +98,6 @@ trait CalculatesGeocodingAccuracy
 
     /**
      * Calculate combined accuracy score.
-     *
-     * @param string $returnedAddress
-     * @param string $originalAddress
-     * @param string|null $type
-     * @param array $metadata
-     * @return float
      */
     protected function calculateCombinedAccuracy(
         string $returnedAddress,
@@ -112,9 +106,10 @@ trait CalculatesGeocodingAccuracy
         array $metadata = []
     ): float {
         $matchScore = $this->calculateMatchAccuracy($returnedAddress, $originalAddress, $metadata);
-        
+
         if ($type) {
             $typeScore = $this->getTypeAccuracy($type);
+
             // Weighted average: 60% match score, 40% type score
             return ($matchScore * 0.6) + ($typeScore * 0.4);
         }
@@ -122,4 +117,3 @@ trait CalculatesGeocodingAccuracy
         return $matchScore;
     }
 }
-

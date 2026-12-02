@@ -34,17 +34,17 @@ class DistanceCheckCommand extends Command
 
         try {
             $geocoder = app(GeocoderInterface::class);
-            $this->info('Geocoder resolved: ' . get_class($geocoder));
+            $this->info('Geocoder resolved: '.get_class($geocoder));
         } catch (Throwable $e) {
-            $this->error('Geocoder configuration error: ' . $e->getMessage());
+            $this->error('Geocoder configuration error: '.$e->getMessage());
             $hasErrors = true;
         }
 
         try {
             $router = app(RoutingInterface::class);
-            $this->info('Router resolved: ' . get_class($router));
+            $this->info('Router resolved: '.get_class($router));
         } catch (Throwable $e) {
-            $this->error('Router configuration error: ' . $e->getMessage());
+            $this->error('Router configuration error: '.$e->getMessage());
             $hasErrors = true;
         }
 
@@ -61,7 +61,8 @@ class DistanceCheckCommand extends Command
                     $this->info("Geocoded '{$address}' => {$coord->latitude}, {$coord->longitude} (source: {$coord->source})");
                 }
             } catch (Throwable $e) {
-                $this->error('Geocoding test failed: ' . $e->getMessage());
+                $this->error('Geocoding test failed: '.$e->getMessage());
+
                 return self::FAILURE;
             }
         }
@@ -70,14 +71,16 @@ class DistanceCheckCommand extends Command
             $parts = explode('|', $routeSpec, 2);
             if (count($parts) !== 2) {
                 $this->error('Invalid --route format. Expected "from|to".');
+
                 return self::FAILURE;
             }
 
             try {
                 $route = app(Distance::class)->route(trim($parts[0]), trim($parts[1]));
-                $this->info("Route distance: {$route->distance} {$route->unit} (duration: " . ($route->formattedDuration() ?? 'N/A') . ')');
+                $this->info("Route distance: {$route->distance} {$route->unit} (duration: ".($route->formattedDuration() ?? 'N/A').')');
             } catch (Throwable $e) {
-                $this->error('Routing test failed: ' . $e->getMessage());
+                $this->error('Routing test failed: '.$e->getMessage());
+
                 return self::FAILURE;
             }
         }

@@ -33,9 +33,6 @@ class Coordinate
 
     /**
      * Create a Coordinate from an array.
-     *
-     * @param array $data
-     * @return self
      */
     public static function fromArray(array $data): self
     {
@@ -51,8 +48,6 @@ class Coordinate
 
     /**
      * Check if this coordinate has high accuracy.
-     *
-     * @return bool
      */
     public function isHighAccuracy(): bool
     {
@@ -61,8 +56,6 @@ class Coordinate
 
     /**
      * Check if this coordinate has low accuracy.
-     *
-     * @return bool
      */
     public function isLowAccuracy(): bool
     {
@@ -71,8 +64,6 @@ class Coordinate
 
     /**
      * Convert to array.
-     *
-     * @return array
      */
     public function toArray(): array
     {
@@ -88,8 +79,6 @@ class Coordinate
 
     /**
      * Get string representation.
-     *
-     * @return string
      */
     public function __toString(): string
     {

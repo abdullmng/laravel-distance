@@ -6,6 +6,7 @@ use Abdullmng\Distance\Support\HttpClientFactory;
 use Abdullmng\Distance\Tests\TestCase;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
@@ -84,7 +85,7 @@ class HttpClientFactoryTest extends TestCase
 
         $client = HttpClientFactory::create([], HandlerStack::create($mock));
 
-        $this->expectException(\GuzzleHttp\Exception\ServerException::class);
+        $this->expectException(ServerException::class);
         $client->get('https://example.test');
     }
 }

@@ -46,7 +46,7 @@ class NominatimGeocoder extends AbstractGeocoder
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (!is_array($data) || empty($data)) {
+            if (! is_array($data) || empty($data)) {
                 throw GeocodingException::invalidAddress($address);
             }
 
@@ -103,7 +103,7 @@ class NominatimGeocoder extends AbstractGeocoder
                 'format' => 'json',
                 'limit' => 1,
                 'addressdetails' => 1,
-            ], fn($value) => $value !== null && $value !== '');
+            ], fn ($value) => $value !== null && $value !== '');
 
             $response = $this->client->get('/search', [
                 'query' => $queryParams,
@@ -111,7 +111,7 @@ class NominatimGeocoder extends AbstractGeocoder
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (!is_array($data) || empty($data)) {
+            if (! is_array($data) || empty($data)) {
                 throw GeocodingException::invalidAddress($address->toString());
             }
 
@@ -170,7 +170,7 @@ class NominatimGeocoder extends AbstractGeocoder
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (!is_array($data) || empty($data) || !isset($data['display_name'])) {
+            if (! is_array($data) || empty($data) || ! isset($data['display_name'])) {
                 return null;
             }
 
@@ -188,22 +188,17 @@ class NominatimGeocoder extends AbstractGeocoder
 
     /**
      * Generate cache key.
-     *
-     * @param string $type
-     * @param string $value
-     * @return string
      */
     protected function getCacheKey(string $type, string $value): string
     {
         $prefix = config('distance.cache.prefix', 'geocoding');
-        return "{$prefix}:nominatim:{$type}:" . md5($value);
+
+        return "{$prefix}:nominatim:{$type}:".md5($value);
     }
 
     /**
      * Calculate accuracy score based on geocoding result quality.
      *
-     * @param array $result
-     * @param string $originalAddress
      * @return float 0-1 score (1 = highest accuracy)
      */
     private function calculateAccuracy(array $result, string $originalAddress): float
@@ -238,10 +233,10 @@ class NominatimGeocoder extends AbstractGeocoder
         $commonWords = ['no', 'number', 'street', 'st', 'avenue', 'ave', 'road', 'rd', 'estate'];
         $originalWords = array_filter(
             preg_split('/[\s,]+/', $originalLower),
-            fn($word) => strlen($word) > 2 && !in_array($word, $commonWords)
+            fn ($word) => strlen($word) > 2 && ! in_array($word, $commonWords)
         );
 
-        if (!empty($originalWords)) {
+        if (! empty($originalWords)) {
             $matchedWords = 0;
             foreach ($originalWords as $word) {
                 if (str_contains($displayName, $word)) {

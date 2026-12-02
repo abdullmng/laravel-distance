@@ -18,6 +18,7 @@ class GoogleMapsRouter implements RoutingInterface
     use CacheableRouting;
 
     private Client $client;
+
     private array $config;
 
     public function __construct(array $config)
@@ -69,7 +70,7 @@ class GoogleMapsRouter implements RoutingInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (!is_array($data) || ($data['status'] ?? null) !== 'OK' || empty($data['routes'])) {
+            if (! is_array($data) || ($data['status'] ?? null) !== 'OK' || empty($data['routes'])) {
                 throw RoutingException::noRouteFound();
             }
 
@@ -81,7 +82,7 @@ class GoogleMapsRouter implements RoutingInterface
             $distance = UnitConverter::convert($distanceInMeters, 'meters', $unit);
 
             $steps = [];
-            if (!empty($leg['steps'])) {
+            if (! empty($leg['steps'])) {
                 foreach ($leg['steps'] as $step) {
                     $steps[] = [
                         'distance' => $step['distance']['value'],
@@ -114,4 +115,3 @@ class GoogleMapsRouter implements RoutingInterface
         }
     }
 }
-

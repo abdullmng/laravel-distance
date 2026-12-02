@@ -16,13 +16,10 @@ class RouteResult
         public readonly ?string $polyline = null,
         public readonly ?string $summary = null,
         public readonly string $type = 'route' // 'route' vs 'straight'
-    ) {
-    }
+    ) {}
 
     /**
      * Get distance in kilometers.
-     *
-     * @return float
      */
     public function inKilometers(): float
     {
@@ -31,8 +28,6 @@ class RouteResult
 
     /**
      * Get distance in miles.
-     *
-     * @return float
      */
     public function inMiles(): float
     {
@@ -41,8 +36,6 @@ class RouteResult
 
     /**
      * Get distance in meters.
-     *
-     * @return float
      */
     public function inMeters(): float
     {
@@ -51,8 +44,6 @@ class RouteResult
 
     /**
      * Get distance in feet.
-     *
-     * @return float
      */
     public function inFeet(): float
     {
@@ -61,8 +52,6 @@ class RouteResult
 
     /**
      * Get duration in minutes.
-     *
-     * @return float|null
      */
     public function durationInMinutes(): ?float
     {
@@ -71,8 +60,6 @@ class RouteResult
 
     /**
      * Get duration in hours.
-     *
-     * @return float|null
      */
     public function durationInHours(): ?float
     {
@@ -81,12 +68,10 @@ class RouteResult
 
     /**
      * Get formatted duration (e.g., "2h 30m").
-     *
-     * @return string|null
      */
     public function formattedDuration(): ?string
     {
-        if (!$this->duration) {
+        if (! $this->duration) {
             return null;
         }
 
@@ -103,8 +88,6 @@ class RouteResult
 
     /**
      * Check if this is a route-based calculation.
-     *
-     * @return bool
      */
     public function isRoute(): bool
     {
@@ -113,8 +96,6 @@ class RouteResult
 
     /**
      * Check if this is a straight-line calculation.
-     *
-     * @return bool
      */
     public function isStraightLine(): bool
     {
@@ -123,8 +104,6 @@ class RouteResult
 
     /**
      * Convert to array.
-     *
-     * @return array
      */
     public function toArray(): array
     {
@@ -146,4 +125,3 @@ class RouteResult
         ];
     }
 }
-

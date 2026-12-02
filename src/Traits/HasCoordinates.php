@@ -75,7 +75,7 @@ trait HasCoordinates
         [$sql, $bindings] = $this->buildHaversineSql($query, $latitude, $longitude, $unit);
 
         if (empty($query->getQuery()->columns)) {
-            $query->select($query->getModel()->getTable() . '.*');
+            $query->select($query->getModel()->getTable().'.*');
         }
 
         return $query

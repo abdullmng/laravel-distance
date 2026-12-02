@@ -16,11 +16,12 @@ use Illuminate\Support\Facades\Log;
 class FallbackGeocoder implements GeocoderInterface
 {
     private array $providers = [];
+
     private float $minimumAccuracy;
 
     /**
-     * @param array $providers Array of GeocoderInterface instances
-     * @param float $minimumAccuracy Minimum accuracy threshold (0-1)
+     * @param  array  $providers  Array of GeocoderInterface instances
+     * @param  float  $minimumAccuracy  Minimum accuracy threshold (0-1)
      */
     public function __construct(array $providers, float $minimumAccuracy = 0.5)
     {
@@ -50,7 +51,7 @@ class FallbackGeocoder implements GeocoderInterface
                 }
 
                 // Keep track of the best result so far
-                if ($bestResult === null || 
+                if ($bestResult === null ||
                     ($result->accuracy ?? 0) > ($bestResult->accuracy ?? 0)) {
                     $bestResult = $result;
                 }
@@ -62,7 +63,8 @@ class FallbackGeocoder implements GeocoderInterface
 
             } catch (GeocodingException $e) {
                 $lastException = $e;
-                Log::warning("Geocoding failed with provider " . get_class($provider) . ": " . $e->getMessage());
+                Log::warning('Geocoding failed with provider '.get_class($provider).': '.$e->getMessage());
+
                 continue;
             }
         }
@@ -102,7 +104,7 @@ class FallbackGeocoder implements GeocoderInterface
                 }
 
                 // Keep track of the best result so far
-                if ($bestResult === null || 
+                if ($bestResult === null ||
                     ($result->accuracy ?? 0) > ($bestResult->accuracy ?? 0)) {
                     $bestResult = $result;
                 }
@@ -114,7 +116,8 @@ class FallbackGeocoder implements GeocoderInterface
 
             } catch (GeocodingException $e) {
                 $lastException = $e;
-                Log::warning("Structured geocoding failed with provider " . get_class($provider) . ": " . $e->getMessage());
+                Log::warning('Structured geocoding failed with provider '.get_class($provider).': '.$e->getMessage());
+
                 continue;
             }
         }
@@ -142,13 +145,14 @@ class FallbackGeocoder implements GeocoderInterface
         foreach ($this->providers as $provider) {
             try {
                 $result = $provider->reverse($latitude, $longitude);
-                
+
                 if ($result !== null) {
                     return $result;
                 }
             } catch (GeocodingException $e) {
                 $lastException = $e;
-                Log::warning("Reverse geocoding failed with provider " . get_class($provider) . ": " . $e->getMessage());
+                Log::warning('Reverse geocoding failed with provider '.get_class($provider).': '.$e->getMessage());
+
                 continue;
             }
         }
@@ -161,4 +165,3 @@ class FallbackGeocoder implements GeocoderInterface
         return null;
     }
 }
-

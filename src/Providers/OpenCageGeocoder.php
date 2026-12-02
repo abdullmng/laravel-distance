@@ -3,7 +3,6 @@
 namespace Abdullmng\Distance\Providers;
 
 use Abdullmng\Distance\DTOs\Coordinate;
-use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
 use Abdullmng\Distance\Support\HttpClientFactory;
 use GuzzleHttp\Exception\GuzzleException;
@@ -120,10 +119,6 @@ class OpenCageGeocoder extends AbstractGeocoder
 
     /**
      * Calculate accuracy score for OpenCage result.
-     *
-     * @param array $result
-     * @param string $originalAddress
-     * @return float
      */
     private function calculateAccuracy(array $result, string $originalAddress): float
     {
@@ -145,14 +140,11 @@ class OpenCageGeocoder extends AbstractGeocoder
 
     /**
      * Get cache key with provider prefix.
-     *
-     * @param string $type
-     * @param string $value
-     * @return string
      */
     protected function getCacheKey(string $type, string $value): string
     {
         $prefix = config('distance.cache.prefix', 'geocoding');
-        return "{$prefix}:opencage:{$type}:" . md5($value);
+
+        return "{$prefix}:opencage:{$type}:".md5($value);
     }
 }

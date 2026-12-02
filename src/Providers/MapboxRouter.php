@@ -18,6 +18,7 @@ class MapboxRouter implements RoutingInterface
     use CacheableRouting;
 
     private Client $client;
+
     private array $config;
 
     public function __construct(array $config)
@@ -29,7 +30,7 @@ class MapboxRouter implements RoutingInterface
         }
 
         // Ensure base_uri ends with / for proper path resolution
-        $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/directions/v5/mapbox', '/') . '/';
+        $baseUri = rtrim($config['url'] ?? 'https://api.mapbox.com/directions/v5/mapbox', '/').'/';
 
         $this->client = HttpClientFactory::create([
             'base_uri' => $baseUri,
@@ -74,7 +75,7 @@ class MapboxRouter implements RoutingInterface
 
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if (!is_array($data) || empty($data['routes'])) {
+            if (! is_array($data) || empty($data['routes'])) {
                 throw RoutingException::noRouteFound();
             }
 
@@ -85,7 +86,7 @@ class MapboxRouter implements RoutingInterface
             $distance = UnitConverter::convert($distanceInMeters, 'meters', $unit);
 
             $steps = [];
-            if (!empty($route['legs'][0]['steps'])) {
+            if (! empty($route['legs'][0]['steps'])) {
                 foreach ($route['legs'][0]['steps'] as $step) {
                     $steps[] = [
                         'distance' => $step['distance'],
@@ -118,4 +119,3 @@ class MapboxRouter implements RoutingInterface
         }
     }
 }
-

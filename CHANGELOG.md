@@ -2,9 +2,10 @@
 
 All notable changes to `laravel-distance` will be documented in this file.
 
-## [Unreleased]
+## [1.4.0] - 2026-12-02
 
 ### Added
+- Added `laravel/pint` (`lint`, `lint:fix`) and `larastan/larastan` (`analyse`) code quality tooling and CI jobs
 - Added `ValidCoordinate` Laravel validation rule and `distance:check` Artisan diagnostic command
 - Added `HasCoordinates` Eloquent trait with `toCoordinate()`, `distanceTo()`, `scopeWithinDistance()`, and `scopeOrderByDistance()`
 - Added batch spatial helpers `Distance::sortByDistance()`, `Distance::nearest()`, and `Distance::withinRadius()`

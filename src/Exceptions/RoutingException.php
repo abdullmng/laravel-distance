@@ -26,4 +26,3 @@ class RoutingException extends Exception
         return new self("Invalid routing mode: {$mode}. Supported modes: driving, walking, cycling.");
     }
 }
-

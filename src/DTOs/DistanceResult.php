@@ -11,13 +11,10 @@ class DistanceResult
         public readonly Coordinate $to,
         public readonly float $distance,
         public readonly string $unit
-    ) {
-    }
+    ) {}
 
     /**
      * Get distance in kilometers.
-     *
-     * @return float
      */
     public function inKilometers(): float
     {
@@ -26,8 +23,6 @@ class DistanceResult
 
     /**
      * Get distance in miles.
-     *
-     * @return float
      */
     public function inMiles(): float
     {
@@ -36,8 +31,6 @@ class DistanceResult
 
     /**
      * Get distance in meters.
-     *
-     * @return float
      */
     public function inMeters(): float
     {
@@ -46,8 +39,6 @@ class DistanceResult
 
     /**
      * Get distance in feet.
-     *
-     * @return float
      */
     public function inFeet(): float
     {
@@ -56,8 +47,6 @@ class DistanceResult
 
     /**
      * Convert to array.
-     *
-     * @return array
      */
     public function toArray(): array
     {
@@ -75,4 +64,3 @@ class DistanceResult
         ];
     }
 }
-

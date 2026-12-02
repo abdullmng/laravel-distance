@@ -89,4 +89,3 @@ class CoordinateTest extends TestCase
         $this->assertEquals('40.7128,-74.006', $string);
     }
 }
-

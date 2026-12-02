@@ -19,7 +19,7 @@ class FallbackRouter implements RoutingInterface
     private array $routers;
 
     /**
-     * @param RoutingInterface[] $routers
+     * @param  RoutingInterface[]  $routers
      */
     public function __construct(array $routers)
     {
@@ -42,7 +42,7 @@ class FallbackRouter implements RoutingInterface
                 }
             } catch (RoutingException $e) {
                 $lastException = $e;
-                Log::warning('Routing failed with provider ' . get_class($router) . ': ' . $e->getMessage());
+                Log::warning('Routing failed with provider '.get_class($router).': '.$e->getMessage());
             }
         }
 

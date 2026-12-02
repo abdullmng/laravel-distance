@@ -18,7 +18,7 @@ class GeocodingException extends Exception
 
     public static function noApiKey(): self
     {
-        return new self("No geocoding API key configured. Please set the appropriate API key in your .env file.");
+        return new self('No geocoding API key configured. Please set the appropriate API key in your .env file.');
     }
 
     public static function invalidProvider(string $provider): self

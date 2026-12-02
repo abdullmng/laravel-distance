@@ -7,14 +7,18 @@ use Abdullmng\Distance\Contracts\RoutingInterface;
 use Abdullmng\Distance\DTOs\Coordinate;
 use Abdullmng\Distance\DTOs\DistanceResult;
 use Abdullmng\Distance\DTOs\RouteResult;
+use Abdullmng\Distance\DTOs\StructuredAddress;
 use Abdullmng\Distance\Exceptions\GeocodingException;
 use Abdullmng\Distance\Services\DistanceCalculator;
 
 class Distance
 {
     private GeocoderInterface $geocoder;
+
     private DistanceCalculator $calculator;
+
     private RoutingInterface $router;
+
     private string $unit;
 
     public function __construct(
@@ -32,10 +36,8 @@ class Distance
     /**
      * Calculate distance between two locations (addresses or coordinates).
      *
-     * @param string|Coordinate $from
-     * @param string|Coordinate $to
-     * @param string|null $unit
-     * @return DistanceResult
+     * @param  string|Coordinate  $from
+     * @param  string|Coordinate  $to
      */
     public function between($from, $to, ?string $unit = null): DistanceResult
     {
@@ -51,10 +53,8 @@ class Distance
     /**
      * Calculate distance using Vincenty formula (more accurate).
      *
-     * @param string|Coordinate $from
-     * @param string|Coordinate $to
-     * @param string|null $unit
-     * @return DistanceResult
+     * @param  string|Coordinate  $from
+     * @param  string|Coordinate  $to
      */
     public function betweenVincenty($from, $to, ?string $unit = null): DistanceResult
     {
@@ -69,9 +69,6 @@ class Distance
 
     /**
      * Geocode an address to coordinates.
-     *
-     * @param string $address
-     * @return Coordinate|null
      */
     public function geocode(string $address): ?Coordinate
     {
@@ -80,21 +77,14 @@ class Distance
 
     /**
      * Geocode a structured address to coordinates.
-     *
-     * @param \Abdullmng\Distance\DTOs\StructuredAddress $address
-     * @return Coordinate|null
      */
-    public function geocodeStructured(\Abdullmng\Distance\DTOs\StructuredAddress $address): ?Coordinate
+    public function geocodeStructured(StructuredAddress $address): ?Coordinate
     {
         return $this->geocoder->geocodeStructured($address);
     }
 
     /**
      * Reverse geocode coordinates to an address.
-     *
-     * @param float $latitude
-     * @param float $longitude
-     * @return string|null
      */
     public function reverse(float $latitude, float $longitude): ?string
     {
@@ -104,9 +94,8 @@ class Distance
     /**
      * Get the bearing (direction) from one location to another.
      *
-     * @param string|Coordinate $from
-     * @param string|Coordinate $to
-     * @return float
+     * @param  string|Coordinate  $from
+     * @param  string|Coordinate  $to
      */
     public function bearing($from, $to): float
     {
@@ -119,23 +108,22 @@ class Distance
     /**
      * Get the compass direction from one location to another.
      *
-     * @param string|Coordinate $from
-     * @param string|Coordinate $to
-     * @return string
+     * @param  string|Coordinate  $from
+     * @param  string|Coordinate  $to
      */
     public function direction($from, $to): string
     {
         $bearing = $this->bearing($from, $to);
+
         return $this->calculator->compassDirection($bearing);
     }
 
     /**
      * Calculate route-based distance between two locations.
      *
-     * @param string|Coordinate $from
-     * @param string|Coordinate $to
-     * @param array $options Additional options (e.g., mode: driving, walking, cycling)
-     * @return RouteResult
+     * @param  string|Coordinate  $from
+     * @param  string|Coordinate  $to
+     * @param  array  $options  Additional options (e.g., mode: driving, walking, cycling)
      */
     public function route($from, $to, array $options = []): RouteResult
     {
@@ -143,11 +131,11 @@ class Distance
         $toCoordinate = $this->resolveCoordinate($to);
 
         // Merge with default routing mode and unit
-        if (!isset($options['mode'])) {
+        if (! isset($options['mode'])) {
             $options['mode'] = config('distance.routing_mode', 'driving');
         }
 
-        if (!isset($options['unit'])) {
+        if (! isset($options['unit'])) {
             $options['unit'] = $this->unit;
         }
 
@@ -157,9 +145,8 @@ class Distance
     /**
      * Sort destinations by straight-line distance from an origin (nearest first).
      *
-     * @param string|Coordinate $origin
-     * @param iterable<int|string, string|Coordinate> $destinations
-     * @param string|null $unit
+     * @param  string|Coordinate  $origin
+     * @param  iterable<int|string, string|Coordinate>  $destinations
      * @return array<int, array{key: int|string, destination: string|Coordinate, result: DistanceResult}>
      */
     public function sortByDistance($origin, iterable $destinations, ?string $unit = null): array
@@ -185,9 +172,8 @@ class Distance
     /**
      * Find the nearest destination to an origin.
      *
-     * @param string|Coordinate $origin
-     * @param iterable<int|string, string|Coordinate> $destinations
-     * @param string|null $unit
+     * @param  string|Coordinate  $origin
+     * @param  iterable<int|string, string|Coordinate>  $destinations
      * @return array{key: int|string, destination: string|Coordinate, result: DistanceResult}|null
      */
     public function nearest($origin, iterable $destinations, ?string $unit = null): ?array
@@ -200,10 +186,8 @@ class Distance
     /**
      * Filter destinations within a given radius from an origin, sorted nearest first.
      *
-     * @param string|Coordinate $origin
-     * @param iterable<int|string, string|Coordinate> $destinations
-     * @param float $radius
-     * @param string|null $unit
+     * @param  string|Coordinate  $origin
+     * @param  iterable<int|string, string|Coordinate>  $destinations
      * @return array<int, array{key: int|string, destination: string|Coordinate, result: DistanceResult}>
      */
     public function withinRadius($origin, iterable $destinations, float $radius, ?string $unit = null): array
@@ -218,9 +202,6 @@ class Distance
 
     /**
      * Return a new Distance instance with the given default unit.
-     *
-     * @param string $unit
-     * @return self
      */
     public function unit(string $unit): self
     {
@@ -233,32 +214,26 @@ class Distance
     /**
      * Resolve a location to a Coordinate object.
      *
-     * @param string|Coordinate $location
-     * @return Coordinate
      * @throws GeocodingException
      */
-    private function resolveCoordinate($location): Coordinate
+    private function resolveCoordinate(string|Coordinate $location): Coordinate
     {
         if ($location instanceof Coordinate) {
             return $location;
         }
 
-        if (is_string($location)) {
-            // Check if it's a coordinate string (e.g., "40.7128,-74.0060")
-            if (preg_match('/^(-?\d+\.?\d*),\s*(-?\d+\.?\d*)$/', $location, $matches)) {
-                return new Coordinate((float) $matches[1], (float) $matches[2]);
-            }
-
-            // Otherwise, geocode the address
-            $coordinate = $this->geocoder->geocode($location);
-
-            if ($coordinate === null) {
-                throw GeocodingException::invalidAddress($location);
-            }
-
-            return $coordinate;
+        // Check if it's a coordinate string (e.g., "40.7128,-74.0060")
+        if (preg_match('/^(-?\d+\.?\d*),\s*(-?\d+\.?\d*)$/', $location, $matches)) {
+            return new Coordinate((float) $matches[1], (float) $matches[2]);
         }
 
-        throw new \InvalidArgumentException('Location must be a string address, coordinate string, or Coordinate object');
+        // Otherwise, geocode the address
+        $coordinate = $this->geocoder->geocode($location);
+
+        if ($coordinate === null) {
+            throw GeocodingException::invalidAddress($location);
+        }
+
+        return $coordinate;
     }
 }

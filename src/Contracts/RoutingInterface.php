@@ -10,11 +10,7 @@ interface RoutingInterface
     /**
      * Calculate route between two coordinates.
      *
-     * @param Coordinate $from
-     * @param Coordinate $to
-     * @param array $options Additional options (e.g., mode: driving, walking, cycling)
-     * @return RouteResult|null
+     * @param  array  $options  Additional options (e.g., mode: driving, walking, cycling)
      */
     public function route(Coordinate $from, Coordinate $to, array $options = []): ?RouteResult;
 }
-

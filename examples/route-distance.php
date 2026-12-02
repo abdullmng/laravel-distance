@@ -1,9 +1,10 @@
 <?php
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__.'/../vendor/autoload.php';
 
-use Abdullmng\Distance\Facades\Distance;
 use Abdullmng\Distance\DTOs\Coordinate;
+use Abdullmng\Distance\DTOs\DistanceResult;
+use Abdullmng\Distance\Facades\Distance;
 
 echo "==============================================\n";
 echo "Route-Based Distance Calculation Examples\n";
@@ -81,18 +82,18 @@ $totalDuration = 0;
 
 foreach ($deliveries as $delivery) {
     $route = Distance::route($depot, $delivery['address'], ['mode' => 'driving']);
-    
+
     echo "{$delivery['name']} ({$delivery['address']}):\n";
-    echo "  Distance: " . round($route->inKilometers(), 2) . " km\n";
+    echo '  Distance: '.round($route->inKilometers(), 2)." km\n";
     echo "  Duration: {$route->formattedDuration()}\n";
-    echo "  ETA: " . date('H:i', time() + $route->duration) . "\n\n";
-    
+    echo '  ETA: '.date('H:i', time() + $route->duration)."\n\n";
+
     $totalDistance += $route->inKilometers();
     $totalDuration += $route->duration;
 }
 
-echo "Total route distance: " . round($totalDistance, 2) . " km\n";
-echo "Total estimated time: " . round($totalDuration / 60, 0) . " minutes\n\n";
+echo 'Total route distance: '.round($totalDistance, 2)." km\n";
+echo 'Total estimated time: '.round($totalDuration / 60, 0)." minutes\n\n";
 
 // ============================================
 // Example 4: Ride-Sharing Fare Estimation
@@ -118,13 +119,13 @@ $totalFare = $baseFare + $distanceFare + $timeFare;
 echo "Pickup: {$pickup}\n";
 echo "Dropoff: {$dropoff}\n\n";
 echo "Route Details:\n";
-echo "  Distance: " . round($route->inKilometers(), 2) . " km\n";
+echo '  Distance: '.round($route->inKilometers(), 2)." km\n";
 echo "  Duration: {$route->formattedDuration()}\n\n";
 echo "Fare Breakdown:\n";
-echo "  Base fare: ₦" . number_format($baseFare, 2) . "\n";
-echo "  Distance charge: ₦" . number_format($distanceFare, 2) . "\n";
-echo "  Time charge: ₦" . number_format($timeFare, 2) . "\n";
-echo "  Total fare: ₦" . number_format($totalFare, 2) . "\n\n";
+echo '  Base fare: ₦'.number_format($baseFare, 2)."\n";
+echo '  Distance charge: ₦'.number_format($distanceFare, 2)."\n";
+echo '  Time charge: ₦'.number_format($timeFare, 2)."\n";
+echo '  Total fare: ₦'.number_format($totalFare, 2)."\n\n";
 
 // ============================================
 // Example 5: Route Result as Array
@@ -136,7 +137,7 @@ echo "-----------------------------------------------------\n";
 $route = Distance::route('Ikeja, Lagos', 'Lekki, Lagos', ['mode' => 'driving']);
 $routeArray = $route->toArray();
 
-echo json_encode($routeArray, JSON_PRETTY_PRINT) . "\n\n";
+echo json_encode($routeArray, JSON_PRETTY_PRINT)."\n\n";
 
 // ============================================
 // Example 6: Checking Route Type
@@ -148,11 +149,10 @@ echo "-----------------------------------------------------\n";
 $straightLine = Distance::between('Point A', 'Point B');
 $route = Distance::route('Point A', 'Point B');
 
-echo "Is straight-line? " . ($straightLine instanceof \Abdullmng\Distance\DTOs\DistanceResult ? 'Yes' : 'No') . "\n";
-echo "Is route? " . ($route->isRoute() ? 'Yes' : 'No') . "\n";
+echo 'Is straight-line? '.($straightLine instanceof DistanceResult ? 'Yes' : 'No')."\n";
+echo 'Is route? '.($route->isRoute() ? 'Yes' : 'No')."\n";
 echo "Route type: {$route->type}\n\n";
 
 echo "==============================================\n";
 echo "Examples completed!\n";
 echo "==============================================\n";
-

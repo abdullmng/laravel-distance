@@ -88,5 +88,6 @@ class TestStore extends Model
     use HasCoordinates;
 
     protected $table = 'stores';
+
     protected $guarded = [];
 }

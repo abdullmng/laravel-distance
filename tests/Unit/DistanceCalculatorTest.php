@@ -13,7 +13,7 @@ class DistanceCalculatorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->calculator = new DistanceCalculator();
+        $this->calculator = new DistanceCalculator;
     }
 
     public function test_calculates_distance_in_kilometers()

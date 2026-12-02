@@ -17,14 +17,10 @@ class StructuredAddress
         public readonly ?string $state = null,
         public readonly ?string $postalCode = null,
         public readonly ?string $country = null
-    ) {
-    }
+    ) {}
 
     /**
      * Create from array.
-     *
-     * @param array $data
-     * @return self
      */
     public static function fromArray(array $data): self
     {
@@ -42,8 +38,6 @@ class StructuredAddress
 
     /**
      * Convert to array.
-     *
-     * @return array
      */
     public function toArray(): array
     {
@@ -56,13 +50,11 @@ class StructuredAddress
             'state' => $this->state,
             'postal_code' => $this->postalCode,
             'country' => $this->country,
-        ], fn($value) => $value !== null);
+        ], fn ($value) => $value !== null);
     }
 
     /**
      * Convert to a single-line address string.
-     *
-     * @return string
      */
     public function toString(): string
     {
@@ -82,8 +74,6 @@ class StructuredAddress
 
     /**
      * Get string representation.
-     *
-     * @return string
      */
     public function __toString(): string
     {
@@ -92,8 +82,6 @@ class StructuredAddress
 
     /**
      * Check if address has minimum required components.
-     *
-     * @return bool
      */
     public function isValid(): bool
     {
@@ -122,10 +110,9 @@ class StructuredAddress
             $this->country,
         ];
 
-        $filled = count(array_filter($components, fn($v) => $v !== null));
+        $filled = count(array_filter($components, fn ($v) => $v !== null));
         $total = count($components);
 
         return $filled / $total;
     }
 }
-

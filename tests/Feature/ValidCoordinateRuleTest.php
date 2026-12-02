@@ -11,7 +11,7 @@ class ValidCoordinateRuleTest extends TestCase
 {
     public function test_accepts_valid_coordinate_formats(): void
     {
-        $rule = new ValidCoordinate();
+        $rule = new ValidCoordinate;
 
         $this->assertFalse(Validator::make(['loc' => '40.7128, -74.0060'], ['loc' => $rule])->fails());
         $this->assertFalse(Validator::make(['loc' => ['latitude' => 6.5244, 'longitude' => 3.3792]], ['loc' => $rule])->fails());
@@ -21,7 +21,7 @@ class ValidCoordinateRuleTest extends TestCase
 
     public function test_rejects_invalid_or_out_of_range_coordinates(): void
     {
-        $rule = new ValidCoordinate();
+        $rule = new ValidCoordinate;
 
         $this->assertTrue(Validator::make(['loc' => 'not-a-coord'], ['loc' => $rule])->fails());
         $this->assertTrue(Validator::make(['loc' => '91.0, 0.0'], ['loc' => $rule])->fails());

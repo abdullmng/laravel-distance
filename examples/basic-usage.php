@@ -2,12 +2,12 @@
 
 /**
  * Basic Usage Examples for Laravel Distance Package
- * 
+ *
  * This file demonstrates common use cases for the package.
  */
 
-use Abdullmng\Distance\Facades\Distance;
 use Abdullmng\Distance\DTOs\Coordinate;
+use Abdullmng\Distance\Facades\Distance;
 
 // ============================================
 // Example 1: Calculate distance between cities
@@ -65,6 +65,7 @@ echo "Direction: {$direction}\n";
 function isWithinDeliveryRange(string $warehouse, string $customer, float $maxDistance = 50): bool
 {
     $result = Distance::between($warehouse, $customer, 'kilometers');
+
     return $result->distance <= $maxDistance;
 }
 
@@ -84,6 +85,7 @@ if (isWithinDeliveryRange($warehouse, $customer)) {
 function calculateETA(string $driverLocation, string $passengerLocation, float $avgSpeed = 30): float
 {
     $result = Distance::between($driverLocation, $passengerLocation, 'miles');
+
     return ($result->distance / $avgSpeed) * 60; // ETA in minutes
 }
 
@@ -91,7 +93,7 @@ $driver = '40.7580,-73.9855';
 $passenger = '40.7489,-73.9680';
 $eta = calculateETA($driver, $passenger);
 
-echo "ETA: " . round($eta, 1) . " minutes\n";
+echo 'ETA: '.round($eta, 1)." minutes\n";
 
 // ============================================
 // Example 8: Find nearest location
@@ -104,7 +106,7 @@ function findNearest(Coordinate $userLocation, array $locations): array
 
     foreach ($locations as $name => $coordinate) {
         $result = Distance::between($userLocation, $coordinate, 'kilometers');
-        
+
         if ($result->distance < $minDistance) {
             $minDistance = $result->distance;
             $nearest = [
@@ -136,9 +138,9 @@ echo "Nearest store: {$nearest['name']} ({$nearest['distance']} km away)\n";
 $from = 'London, UK';
 $to = 'Paris, France';
 
-echo "Distance in kilometers: " . Distance::between($from, $to, 'kilometers')->distance . " km\n";
-echo "Distance in miles: " . Distance::between($from, $to, 'miles')->distance . " mi\n";
-echo "Distance in meters: " . Distance::between($from, $to, 'meters')->distance . " m\n";
+echo 'Distance in kilometers: '.Distance::between($from, $to, 'kilometers')->distance." km\n";
+echo 'Distance in miles: '.Distance::between($from, $to, 'miles')->distance." mi\n";
+echo 'Distance in meters: '.Distance::between($from, $to, 'meters')->distance." m\n";
 
 // ============================================
 // Example 10: More accurate calculation with Vincenty
@@ -146,4 +148,3 @@ echo "Distance in meters: " . Distance::between($from, $to, 'meters')->distance 
 
 $result = Distance::betweenVincenty('Sydney, Australia', 'Tokyo, Japan', 'kilometers');
 echo "Accurate distance: {$result->distance} km\n";
-
