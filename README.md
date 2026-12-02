@@ -17,7 +17,7 @@ A comprehensive Laravel package for calculating distances between locations with
 ## Requirements
 
 - PHP 8.2, 8.3, 8.4, or 8.5
-- Laravel 10.x, 11.x, 12.x, or 13.x
+- Laravel 10.x, 11.x, 12.x, or 13.x (note: Laravel 13 requires PHP 8.3+)
 
 ## Installation
 
@@ -398,7 +398,7 @@ $nearestStores = $stores->sortBy('distance')->take(5);
 ## Documentation
 
 - [Routing Guide](ROUTING.md) - Comprehensive guide for route-based distance calculations
-- [Mapbox Geocoding Guide](MAPBOX_GEOCODING.md) - Mapbox geocoding setup and troubleshooting
+- [Geocoding Accuracy Guide](GEOCODING_ACCURACY.md) - Structured geocoding, fallback chains, and local cache
 - [Quick Start Guide](QUICKSTART.md) - Get started quickly with examples
 - [Contributing Guide](CONTRIBUTING.md) - How to contribute to this package
 

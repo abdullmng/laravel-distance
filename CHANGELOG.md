@@ -2,6 +2,20 @@
 
 All notable changes to `laravel-distance` will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Scoped routing cache keys by provider, mode, and unit, and fixed cache TTL to use seconds instead of minutes
+- Normalized `LocalCoordinateCache` keys on construction and fixed `geocodeStructured()` fallback flow
+- Fixed swapped `calculateMatchAccuracy()` arguments and calibrated accuracy scoring weights across geocoders
+- Made `NominatimGeocoder` extend `AbstractGeocoder` and removed redundant `geocodeStructured()` overrides in Mapbox and OpenCage geocoders
+- Cloned `Distance` instance in `unit()`, passed unit into `route()`, and threw `GeocodingException` when geocoding returns `null`
+- Extracted shared `UnitConverter` helper, added `RoutingInterface::class` to `DistanceServiceProvider::provides()`, and removed empty `src/Geocoder.php`
+- Fixed broken documentation link in `README.md`
+
+### Changed
+- Maintained PHP 8.2–8.5 and Laravel 10.x–13.x support with updated `composer.json` constraints and GitHub Actions CI matrix
+
 ## [1.2.1] - 2025-11-22
 
 ### Fixed
