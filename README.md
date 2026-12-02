@@ -315,6 +315,89 @@ echo $coordinate->accuracy; // 1.0 (100%)
 
 For more details, see [GEOCODING_ACCURACY.md](GEOCODING_ACCURACY.md).
 
+## Batch & Spatial Helpers
+
+Find the nearest destination, sort by distance, or filter within a radius:
+
+```php
+$destinations = [
+    'Philly' => '39.9526,-75.1652',
+    'Boston' => '42.3601,-71.0589',
+    'LA' => '34.0522,-118.2437',
+];
+
+// Sort all destinations nearest-first
+$sorted = Distance::sortByDistance('40.7128,-74.0060', $destinations, 'kilometers');
+
+// Get the closest destination
+$nearest = Distance::nearest('40.7128,-74.0060', $destinations, 'kilometers');
+// $nearest['key'] === 'Philly', $nearest['result']->distance
+
+// Filter destinations within 400 km
+$nearby = Distance::withinRadius('40.7128,-74.0060', $destinations, 400, 'kilometers');
+```
+
+## Eloquent Integration (`HasCoordinates`)
+
+Add the `HasCoordinates` trait to any Eloquent model with `latitude` and `longitude` columns:
+
+```php
+use Abdullmng\Distance\Traits\HasCoordinates;
+use Illuminate\Database\Eloquent\Model;
+
+class Store extends Model
+{
+    use HasCoordinates;
+
+    // Optional: customize column names (defaults: 'latitude', 'longitude')
+    // protected string $latitudeColumn = 'lat';
+    // protected string $longitudeColumn = 'lng';
+}
+```
+
+```php
+// Model helpers
+$coord = $store->toCoordinate();
+$distance = $store->distanceTo($otherStore, 'kilometers');
+
+// Spatial query scopes (Haversine SQL)
+$nearbyStores = Store::withinDistance(40.7128, -74.0060, 25, 'miles')
+    ->orderByDistance(40.7128, -74.0060, 'asc', 'miles')
+    ->get();
+```
+
+## Validation Rule (`ValidCoordinate`)
+
+Validate `"lat,lon"` strings, coordinate arrays, or `Coordinate` instances in your form requests:
+
+```php
+use Abdullmng\Distance\Rules\ValidCoordinate;
+
+$request->validate([
+    'location' => ['required', new ValidCoordinate()],
+]);
+```
+
+## Routing Fallback & HTTP Retries
+
+Enable automatic fallback across routing providers (e.g., try free OSRM first, then Mapbox/Google):
+
+```env
+ROUTING_USE_FALLBACK=true
+```
+
+Failed HTTP requests (network timeouts, `429` rate limits honoring `Retry-After`, and `5xx` errors) are automatically retried using exponential backoff via `config('distance.retry')`.
+
+## Artisan Diagnostic Command
+
+Verify your provider configuration, API keys, and optional live geocoding/routing:
+
+```bash
+php artisan distance:check
+php artisan distance:check --geocode="Lagos, Nigeria"
+php artisan distance:check --route="6.5244,3.3792|9.0765,7.3986"
+```
+
 ## Geocoding Providers
 
 ### Nominatim (OpenStreetMap) - Free
@@ -402,10 +485,12 @@ $nearestStores = $stores->sortBy('distance')->take(5);
 - [Quick Start Guide](QUICKSTART.md) - Get started quickly with examples
 - [Contributing Guide](CONTRIBUTING.md) - How to contribute to this package
 
-## Testing
+## Testing & Code Quality
 
 ```bash
 composer test
+composer lint
+composer analyse
 ```
 
 ## License

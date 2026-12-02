@@ -35,7 +35,14 @@ GOOGLE_MAPS_API_KEY=your_google_api_key_here
 
 # OSRM URL (optional, defaults to public OSRM server)
 OSRM_URL=https://router.project-osrm.org
+
+# Enable automatic fallback across routing providers
+ROUTING_USE_FALLBACK=false
 ```
+
+### Routing Fallback Chain
+
+When `ROUTING_USE_FALLBACK=true` is enabled, the router tries providers in the order configured in `config/distance.php` (`fallback_routing_providers`, e.g., `['osrm', 'mapbox', 'google']`) until a route is found.
 
 ### Routing Providers
 
