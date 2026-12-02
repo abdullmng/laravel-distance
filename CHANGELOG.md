@@ -5,6 +5,7 @@ All notable changes to `laravel-distance` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- Added `HasCoordinates` Eloquent trait with `toCoordinate()`, `distanceTo()`, `scopeWithinDistance()`, and `scopeOrderByDistance()`
 - Added batch spatial helpers `Distance::sortByDistance()`, `Distance::nearest()`, and `Distance::withinRadius()`
 - Added `FallbackRouter` and `use_routing_fallback` / `fallback_routing_providers` config options to automatically fall back across routing providers
 - Wired up `distance.retry` configuration via `HttpClientFactory` with Guzzle retry middleware (exponential backoff and `Retry-After` support for `429`, `5xx`, and `ConnectException`)
