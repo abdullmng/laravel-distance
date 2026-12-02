@@ -43,6 +43,7 @@ jobs:
 
       - name: Install dependencies
         run: |
+          composer config --no-interaction policy.advisories.block false || true
           composer require "illuminate/support:${{ matrix.laravel }}" --no-interaction --no-update
           composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
 
