@@ -155,6 +155,68 @@ class Distance
     }
 
     /**
+     * Sort destinations by straight-line distance from an origin (nearest first).
+     *
+     * @param string|Coordinate $origin
+     * @param iterable<int|string, string|Coordinate> $destinations
+     * @param string|null $unit
+     * @return array<int, array{key: int|string, destination: string|Coordinate, result: DistanceResult}>
+     */
+    public function sortByDistance($origin, iterable $destinations, ?string $unit = null): array
+    {
+        $originCoordinate = $this->resolveCoordinate($origin);
+        $unit = $unit ?? $this->unit;
+        $items = [];
+
+        foreach ($destinations as $key => $destination) {
+            $result = $this->between($originCoordinate, $destination, $unit);
+            $items[] = [
+                'key' => $key,
+                'destination' => $destination,
+                'result' => $result,
+            ];
+        }
+
+        usort($items, fn (array $a, array $b): int => $a['result']->distance <=> $b['result']->distance);
+
+        return $items;
+    }
+
+    /**
+     * Find the nearest destination to an origin.
+     *
+     * @param string|Coordinate $origin
+     * @param iterable<int|string, string|Coordinate> $destinations
+     * @param string|null $unit
+     * @return array{key: int|string, destination: string|Coordinate, result: DistanceResult}|null
+     */
+    public function nearest($origin, iterable $destinations, ?string $unit = null): ?array
+    {
+        $sorted = $this->sortByDistance($origin, $destinations, $unit);
+
+        return $sorted[0] ?? null;
+    }
+
+    /**
+     * Filter destinations within a given radius from an origin, sorted nearest first.
+     *
+     * @param string|Coordinate $origin
+     * @param iterable<int|string, string|Coordinate> $destinations
+     * @param float $radius
+     * @param string|null $unit
+     * @return array<int, array{key: int|string, destination: string|Coordinate, result: DistanceResult}>
+     */
+    public function withinRadius($origin, iterable $destinations, float $radius, ?string $unit = null): array
+    {
+        $sorted = $this->sortByDistance($origin, $destinations, $unit);
+
+        return array_values(array_filter(
+            $sorted,
+            fn (array $item): bool => $item['result']->distance <= $radius
+        ));
+    }
+
+    /**
      * Return a new Distance instance with the given default unit.
      *
      * @param string $unit

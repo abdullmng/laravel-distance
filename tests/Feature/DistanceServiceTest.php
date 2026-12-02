@@ -85,4 +85,48 @@ class DistanceServiceTest extends TestCase
         $this->assertGreaterThan(3900, $result->distance);
         $this->assertLessThan(4000, $result->distance);
     }
+
+    public function test_sort_by_distance_nearest_and_within_radius(): void
+    {
+        $origin = new Coordinate(40.7128, -74.0060); // New York
+        $destinations = [
+            'LA' => new Coordinate(34.0522, -118.2437),    // ~3944 km
+            'Boston' => new Coordinate(42.3601, -71.0589), // ~306 km
+            'Philly' => new Coordinate(39.9526, -75.1652), // ~130 km
+        ];
+
+        $geocoder = Mockery::mock(GeocoderInterface::class);
+        $router = Mockery::mock(RoutingInterface::class);
+        $distance = new Distance($geocoder, new DistanceCalculator(), $router);
+
+        $sorted = $distance->sortByDistance($origin, $destinations, 'kilometers');
+        $this->assertSame(['Philly', 'Boston', 'LA'], array_column($sorted, 'key'));
+
+        $nearest = $distance->nearest($origin, $destinations, 'kilometers');
+        $this->assertSame('Philly', $nearest['key']);
+
+        $within400 = $distance->withinRadius($origin, $destinations, 400.0, 'kilometers');
+        $this->assertSame(['Philly', 'Boston'], array_column($within400, 'key'));
+
+        $this->assertNull($distance->nearest($origin, []));
+    }
+
+    public function test_sort_by_distance_geocodes_origin_only_once(): void
+    {
+        $geocoder = Mockery::mock(GeocoderInterface::class);
+        $geocoder->shouldReceive('geocode')
+            ->once()
+            ->with('New York')
+            ->andReturn(new Coordinate(40.7128, -74.0060));
+
+        $router = Mockery::mock(RoutingInterface::class);
+        $distance = new Distance($geocoder, new DistanceCalculator(), $router);
+
+        $sorted = $distance->sortByDistance('New York', [
+            new Coordinate(42.3601, -71.0589),
+            new Coordinate(39.9526, -75.1652),
+        ]);
+
+        $this->assertCount(2, $sorted);
+    }
 }
