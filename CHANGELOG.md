@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-distance` will be documented in this file.
 
+## [1.4.1] - 2026-12-02
+
+### Fixed
+- Added `guzzlehttp/guzzle` `^8.0` support (`^7.8|^8.0`) for Laravel 13 projects using Guzzle 8
+
 ## [1.4.0] - 2026-12-02
 
 ### Added
